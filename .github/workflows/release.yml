@@ -103,6 +103,7 @@ jobs:
   webui:
     permissions:
       contents: write
+      pull-requests: write
     name: WebUI
     needs: [testing, create_release]
     runs-on: ubuntu-latest
@@ -129,7 +130,10 @@ jobs:
         git checkout master
 
     - name: Distribute
-      run: make dist-webui
+      env:
+        GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        VERSION: ${{ github.ref_name }}
+      run: make dist-webui VERSION="$VERSION"
 
   docker:
     name: Docker

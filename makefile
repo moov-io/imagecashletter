@@ -72,12 +72,24 @@ else
 	CGO_ENABLED=1 GOOS=$(PLATFORM) go build -ldflags "-X github.com/moov-io/imagecashletter.Version=${VERSION}" -o bin/imagecashletter-$(PLATFORM)-amd64 github.com/moov-io/imagecashletter/cmd/server
 endif
 
+# The master branch accepts changes only through pull requests, so dist-webui
+# pushes the wasm files to a branch and opens a pull request for them.
+WEBUI_BRANCH ?= webui/$(VERSION)
+
 dist-webui: build-webui
 	git config user.name "moov-bot"
 	git config user.email "oss@moov.io"
+	git checkout -B "$(WEBUI_BRANCH)"
 	git add ./docs/webui/assets/wasm_exec.js ./docs/webui/assets/imagecashletter.wasm
-	git commit -m "chore: updating wasm webui [skip ci]" || echo "No changes to commit"
-	git push origin master
+	@if git diff --cached --quiet; then \
+		echo "No changes to commit"; \
+	else \
+		git commit -m "Update the WebUI wasm files for $(VERSION)" && \
+		git push origin "$(WEBUI_BRANCH)" && \
+		gh pr create --base master --head "$(WEBUI_BRANCH)" \
+			--title "Update the WebUI wasm files for $(VERSION)" \
+			--body "This pull request updates the WebUI wasm files that the release workflow built for $(VERSION)."; \
+	fi
 
 docker: clean docker-hub docker-openshift
 
