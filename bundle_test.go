@@ -317,3 +317,37 @@ func TestBundleBuild_NilHeaderSkipAll(t *testing.T) {
 	require.Error(t, err)
 	require.Equal(t, "nil BundleHeader", err.Error())
 }
+
+// TestBundleBuild_InvalidReturnImageViews verifies that the ImageViewData and
+// ImageViewAnalysis records of a return item are validated, as they are for checks.
+func TestBundleBuild_InvalidReturnImageViews(t *testing.T) {
+	tests := []struct {
+		name      string
+		modify    func(rd *ReturnDetail)
+		fieldName string
+	}{
+		{
+			name: "ImageViewData",
+			modify: func(rd *ReturnDetail) {
+				rd.ImageViewData[0].EceInstitutionRoutingNumber = ""
+			},
+			fieldName: "EceInstitutionRoutingNumber",
+		},
+		{
+			name: "ImageViewAnalysis",
+			modify: func(rd *ReturnDetail) {
+				rd.ImageViewAnalysis[0].GlobalImageQuality = 7
+			},
+			fieldName: "GlobalImageQuality",
+		},
+	}
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			bundle := mockBundleReturns(t)
+			tc.modify(bundle.Returns[0])
+
+			err := bundle.build()
+			require.Equal(t, tc.fieldName, getFieldError(t, err).FieldName)
+		})
+	}
+}
