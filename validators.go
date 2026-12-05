@@ -36,6 +36,19 @@ func validSizeInt(n int) bool {
 	return n > 0 && n < maxBufferGrowth
 }
 
+// Largest lengths the X9 length fields can express: Length of Image Reference Key (4 digits,
+// records 27, 34 and 52) and Length of Digital Signature (5 digits, record 52).
+const (
+	maxImageReferenceKeyLength = 9999
+	maxDigitalSignatureLength  = 99999
+)
+
+// validFieldLength reports whether a declared length n is usable for a field whose length
+// field can express at most max. Declared lengths come from the input and size the output.
+func validFieldLength(n, max int) bool {
+	return n > 0 && n <= max
+}
+
 func validSizeUint(n uint) bool {
 	return n < maxBufferGrowth
 }

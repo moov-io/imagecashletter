@@ -338,20 +338,18 @@ func (ivData *ImageViewData) toString(inclImage bool) string {
 	buf.WriteString(ivData.ClippingCoordinateV1Field())
 	buf.WriteString(ivData.ClippingCoordinateV2Field())
 	buf.WriteString(ivData.LengthImageReferenceKeyField())
-	if size := ivData.parseNumField(ivData.LengthImageReferenceKey); validSizeInt(size) {
+	if size := ivData.parseNumField(ivData.LengthImageReferenceKey); validFieldLength(size, maxImageReferenceKeyLength) {
 		buf.Grow(size)
 	}
 	buf.WriteString(ivData.ImageReferenceKeyField())
 	buf.WriteString(ivData.LengthDigitalSignatureField())
-	if size := ivData.parseNumField(ivData.LengthDigitalSignature); validSizeInt(size) {
+	if size := ivData.parseNumField(ivData.LengthDigitalSignature); validFieldLength(size, maxDigitalSignatureLength) {
 		buf.Grow(size)
 	}
 	buf.WriteString(ivData.DigitalSignatureField())
 	buf.WriteString(ivData.LengthImageDataField())
 	if inclImage {
-		if size := ivData.parseNumField(ivData.LengthImageData); validSizeInt(size) {
-			buf.Grow(size)
-		}
+		buf.Grow(len(ivData.ImageData))
 		buf.WriteString(ivData.ImageDataField())
 	}
 	return buf.String()
@@ -480,7 +478,7 @@ func (ivData *ImageViewData) LengthImageReferenceKeyField() string {
 // ImageReferenceKeyField gets the ImageReferenceKey field
 func (ivData *ImageViewData) ImageReferenceKeyField() string {
 	max := ivData.parseNumField(ivData.LengthImageReferenceKey)
-	if !validSizeInt(max) {
+	if !validFieldLength(max, maxImageReferenceKeyLength) {
 		return ""
 	}
 	return ivData.alphaField(ivData.ImageReferenceKey, uint(max))
@@ -495,7 +493,7 @@ func (ivData *ImageViewData) LengthDigitalSignatureField() string {
 func (ivData *ImageViewData) DigitalSignatureField() string {
 	s := string(ivData.DigitalSignature[:])
 	max := ivData.parseNumField(ivData.LengthDigitalSignature)
-	if !validSizeInt(max) {
+	if !validFieldLength(max, maxDigitalSignatureLength) {
 		return ""
 	}
 	return ivData.alphaField(s, uint(max))
@@ -513,14 +511,15 @@ func (ivData *ImageViewData) ImageDataField() string {
 		return ivData.alphaField(string(decoded[:]), uint(len(decoded)))
 	}
 
-	// Return the untouched image data padded according to the spec
+	// Return the untouched image data, truncated to the declared length. Never pad past the
+	// image itself: the declared length is input and would otherwise size the output.
 	s := string(ivData.ImageData[:])
 
 	max := ivData.parseNumField(ivData.LengthImageData)
 	if !validSizeInt(max) {
 		return ""
 	}
-	return ivData.alphaField(s, uint(max))
+	return ivData.alphaField(s, uint(min(max, len(s))))
 }
 
 // DecodeImageData attempts to read ImageData as a base64 blob. Other formats may be
