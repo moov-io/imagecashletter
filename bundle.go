@@ -301,12 +301,12 @@ func (b *Bundle) ValidateReturnItems(rd *ReturnDetail) error {
 			return err
 		}
 	}
-	for _, ivData := range rd.ImageViewDetail {
+	for _, ivData := range rd.ImageViewData {
 		if err := ivData.Validate(); err != nil {
 			return err
 		}
 	}
-	for _, ivAnalysis := range rd.ImageViewDetail {
+	for _, ivAnalysis := range rd.ImageViewAnalysis {
 		if err := ivAnalysis.Validate(); err != nil {
 			return err
 		}
