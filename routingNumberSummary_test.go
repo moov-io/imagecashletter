@@ -33,6 +33,22 @@ func TestRoutingNumberSummary(t *testing.T) {
 	require.NoError(t, rns.Validate())
 }
 
+// TestRoutingNumberSummary_ItemCountRoundTrip checks that all six digits of
+// RoutingNumberItemCount (positions 26-31) survive String and Parse.
+func TestRoutingNumberSummary_ItemCountRoundTrip(t *testing.T) {
+	for _, count := range []int{1, 99999, 100000, 123456, 999999} {
+		rns := mockRoutingNumberSummary()
+		rns.RoutingNumberItemCount = count
+		line := rns.String()
+		require.Len(t, line, 80)
+
+		parsed := NewRoutingNumberSummary()
+		parsed.Parse(line)
+		require.Equal(t, count, parsed.RoutingNumberItemCount)
+		require.Equal(t, line, parsed.String())
+	}
+}
+
 // TestParseRoutingNumberSummary validates parsing a RoutingNumberSummary
 func TestParseRoutingNumberSummary(t *testing.T) {
 	var line = "8523138010400000000100000000001                                                 "
