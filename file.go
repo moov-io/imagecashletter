@@ -240,6 +240,9 @@ func (f *File) Create() error {
 		// add 2 for each cashletter header/control
 		fileTotalRecordCount = fileTotalRecordCount + 2
 
+		// add the Credit and Routing Number Summary records written with the cash letter
+		fileTotalRecordCount = fileTotalRecordCount + len(cl.GetCredits()) + len(cl.GetRoutingNumberSummary())
+
 		if len(cl.GetCreditItems()) > 0 {
 			fileTotalRecordCount = fileTotalRecordCount + len(cl.GetCreditItems())
 			creditIndicator = 1

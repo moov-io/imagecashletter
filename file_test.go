@@ -5,6 +5,8 @@
 package imagecashletter
 
 import (
+	"bytes"
+	"encoding/binary"
 	"os"
 	"path/filepath"
 	"testing"
@@ -31,6 +33,43 @@ func mockFile(t *testing.T) *File {
 func TestFileCreate(t *testing.T) {
 	file := mockFile(t)
 	require.NoError(t, file.Validate())
+}
+
+// TestFileCreate_TotalRecordCount checks that FileControl.TotalRecordCount matches the
+// number of records the Writer writes, including Credit (61) and Routing Number Summary (85)
+// records.
+func TestFileCreate_TotalRecordCount(t *testing.T) {
+	cd := mockCheckDetail()
+	cd.AddCheckDetailAddendumA(mockCheckDetailAddendumA())
+	cd.AddCheckDetailAddendumB(mockCheckDetailAddendumB())
+	cd.AddCheckDetailAddendumC(mockCheckDetailAddendumC())
+	cd.AddImageViewDetail(mockImageViewDetail())
+	cd.AddImageViewData(mockImageViewData())
+	cd.AddImageViewAnalysis(mockImageViewAnalysis())
+	bundle := NewBundle(mockBundleHeader())
+	bundle.AddCheckDetail(cd)
+
+	cl := NewCashLetter(mockCashLetterHeader())
+	cl.AddCredit(mockCredit())
+	cl.AddBundle(bundle)
+	cl.AddRoutingNumberSummary(mockRoutingNumberSummary())
+	require.NoError(t, cl.Create())
+
+	file := NewFile().SetHeader(mockFileHeader())
+	file.AddCashLetter(cl)
+	require.NoError(t, file.Create())
+
+	var buf bytes.Buffer
+	require.NoError(t, NewWriter(&buf, WriteVariableLineLengthOption()).Write(file))
+
+	// Count the records written by their 4-byte length prefixes:
+	// 01, 10, 61, 20, 25, 26, 27, 28, 50, 52, 54, 70, 85, 90, 99
+	written := 0
+	for bs := buf.Bytes(); len(bs) >= 4; written++ {
+		bs = bs[4+binary.BigEndian.Uint32(bs[:4]):]
+	}
+	require.Equal(t, 15, written)
+	require.Equal(t, written, file.Control.TotalRecordCount)
 }
 
 func TestFile_FileFromJSON(t *testing.T) {
