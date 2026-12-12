@@ -163,3 +163,24 @@ func TestCashLetterBuild_NilHeader(t *testing.T) {
 	require.Error(t, err)
 	require.Equal(t, "nil CashLetterHeader", err.Error())
 }
+
+func TestCashLetter_returnSequenceNumbers(t *testing.T) {
+	bundle := NewBundle(mockBundleHeader())
+	for _, seq := range []string{"", "", "4923", ""} {
+		rd := mockReturnDetail()
+		rd.EceInstitutionItemSequenceNumber = seq
+		rd.AddendumCount = 0
+		bundle.AddReturnDetail(rd)
+	}
+
+	cl := NewCashLetter(mockCashLetterHeader())
+	cl.AddBundle(bundle)
+	require.NoError(t, cl.Create())
+
+	// Returns without a sequence number are numbered like checks: one more than the item before
+	want := []string{"000000000000001", "000000000000002", "000000000004923", "000000000004924"}
+	require.Len(t, cl.Bundles[0].Returns, len(want))
+	for i, rd := range cl.Bundles[0].Returns {
+		require.Equal(t, want[i], rd.EceInstitutionItemSequenceNumber, "return %d", i)
+	}
+}
