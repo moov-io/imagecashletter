@@ -242,6 +242,7 @@ func (cl *CashLetter) build() error {
 					rdAddendumDRecordNumber = 1
 				}
 			}
+			rdSequenceNumber++
 
 			cashLetterItemsCount = cashLetterItemsCount + 1
 			cashLetterTotalAmount = cashLetterTotalAmount + rd.ItemAmount
