@@ -61,7 +61,7 @@ services:
       MAX_UPLOAD_SIZE: "10485760"
 ```
 
-The image does not contain `curl` or `wget`, so a Compose `healthcheck` that runs one of them cannot work. Check the service from the host instead (`curl http://localhost:8083/ping`) or use the `/ping` and admin `/live` endpoints in your orchestrator.
+The image does not contain `curl` or `wget`, so a Compose `healthcheck` that runs one of them cannot work. Check the service from the host instead (`curl http://localhost:8083/ping`) or use `/ping` on port `8083` in your orchestrator.
 
 List files stored in-memory:
 ```
