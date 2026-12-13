@@ -695,7 +695,7 @@ components:
                 endorsingBankIdentifier: 0
                 returnReason: returnReason
                 endorsingBankRoutingNumber: "231486745"
-                endorsingBankSequenceNumber: "1"
+                endorsingBankItemSequenceNumber: "1"
                 endorsingBankConversionIndicator: "1"
                 userField: Z
                 id: d1e26288
@@ -706,7 +706,7 @@ components:
                 endorsingBankIdentifier: 0
                 returnReason: returnReason
                 endorsingBankRoutingNumber: "231486745"
-                endorsingBankSequenceNumber: "1"
+                endorsingBankItemSequenceNumber: "1"
                 endorsingBankConversionIndicator: "1"
                 userField: Z
                 id: d1e26288
@@ -900,7 +900,7 @@ components:
                 endorsingBankIdentifier: 0
                 returnReason: returnReason
                 endorsingBankRoutingNumber: "231486745"
-                endorsingBankSequenceNumber: "1"
+                endorsingBankItemSequenceNumber: "1"
                 endorsingBankConversionIndicator: "1"
                 userField: Z
                 id: d1e26288
@@ -911,7 +911,7 @@ components:
                 endorsingBankIdentifier: 0
                 returnReason: returnReason
                 endorsingBankRoutingNumber: "231486745"
-                endorsingBankSequenceNumber: "1"
+                endorsingBankItemSequenceNumber: "1"
                 endorsingBankConversionIndicator: "1"
                 userField: Z
                 id: d1e26288
@@ -1108,7 +1108,7 @@ components:
                 endorsingBankIdentifier: 0
                 returnReason: A
                 endorsingBankRoutingNumber: "231486745"
-                endorsingBankSequenceNumber: "1"
+                endorsingBankItemSequenceNumber: "1"
                 endorsingBankConversionIndicator: "1"
                 userField: Z
                 id: d1e26288
@@ -1119,7 +1119,7 @@ components:
                 endorsingBankIdentifier: 0
                 returnReason: A
                 endorsingBankRoutingNumber: "231486745"
-                endorsingBankSequenceNumber: "1"
+                endorsingBankItemSequenceNumber: "1"
                 endorsingBankConversionIndicator: "1"
                 userField: Z
                 id: d1e26288
@@ -1325,7 +1325,7 @@ components:
                 endorsingBankIdentifier: 0
                 returnReason: A
                 endorsingBankRoutingNumber: "231486745"
-                endorsingBankSequenceNumber: "1"
+                endorsingBankItemSequenceNumber: "1"
                 endorsingBankConversionIndicator: "1"
                 userField: Z
                 id: d1e26288
@@ -1336,7 +1336,7 @@ components:
                 endorsingBankIdentifier: 0
                 returnReason: A
                 endorsingBankRoutingNumber: "231486745"
-                endorsingBankSequenceNumber: "1"
+                endorsingBankItemSequenceNumber: "1"
                 endorsingBankConversionIndicator: "1"
                 userField: Z
                 id: d1e26288
@@ -1561,7 +1561,7 @@ components:
                 endorsingBankIdentifier: 0
                 returnReason: returnReason
                 endorsingBankRoutingNumber: "231486745"
-                endorsingBankSequenceNumber: "1"
+                endorsingBankItemSequenceNumber: "1"
                 endorsingBankConversionIndicator: "1"
                 userField: Z
                 id: d1e26288
@@ -1572,7 +1572,7 @@ components:
                 endorsingBankIdentifier: 0
                 returnReason: returnReason
                 endorsingBankRoutingNumber: "231486745"
-                endorsingBankSequenceNumber: "1"
+                endorsingBankItemSequenceNumber: "1"
                 endorsingBankConversionIndicator: "1"
                 userField: Z
                 id: d1e26288
@@ -1766,7 +1766,7 @@ components:
                 endorsingBankIdentifier: 0
                 returnReason: returnReason
                 endorsingBankRoutingNumber: "231486745"
-                endorsingBankSequenceNumber: "1"
+                endorsingBankItemSequenceNumber: "1"
                 endorsingBankConversionIndicator: "1"
                 userField: Z
                 id: d1e26288
@@ -1777,7 +1777,7 @@ components:
                 endorsingBankIdentifier: 0
                 returnReason: returnReason
                 endorsingBankRoutingNumber: "231486745"
-                endorsingBankSequenceNumber: "1"
+                endorsingBankItemSequenceNumber: "1"
                 endorsingBankConversionIndicator: "1"
                 userField: Z
                 id: d1e26288
@@ -1974,7 +1974,7 @@ components:
                 endorsingBankIdentifier: 0
                 returnReason: A
                 endorsingBankRoutingNumber: "231486745"
-                endorsingBankSequenceNumber: "1"
+                endorsingBankItemSequenceNumber: "1"
                 endorsingBankConversionIndicator: "1"
                 userField: Z
                 id: d1e26288
@@ -1985,7 +1985,7 @@ components:
                 endorsingBankIdentifier: 0
                 returnReason: A
                 endorsingBankRoutingNumber: "231486745"
-                endorsingBankSequenceNumber: "1"
+                endorsingBankItemSequenceNumber: "1"
                 endorsingBankConversionIndicator: "1"
                 userField: Z
                 id: d1e26288
@@ -2191,7 +2191,7 @@ components:
                 endorsingBankIdentifier: 0
                 returnReason: A
                 endorsingBankRoutingNumber: "231486745"
-                endorsingBankSequenceNumber: "1"
+                endorsingBankItemSequenceNumber: "1"
                 endorsingBankConversionIndicator: "1"
                 userField: Z
                 id: d1e26288
@@ -2202,7 +2202,7 @@ components:
                 endorsingBankIdentifier: 0
                 returnReason: A
                 endorsingBankRoutingNumber: "231486745"
-                endorsingBankSequenceNumber: "1"
+                endorsingBankItemSequenceNumber: "1"
                 endorsingBankConversionIndicator: "1"
                 userField: Z
                 id: d1e26288
@@ -2487,7 +2487,7 @@ components:
                 endorsingBankIdentifier: 0
                 returnReason: returnReason
                 endorsingBankRoutingNumber: "231486745"
-                endorsingBankSequenceNumber: "1"
+                endorsingBankItemSequenceNumber: "1"
                 endorsingBankConversionIndicator: "1"
                 userField: Z
                 id: d1e26288
@@ -2498,7 +2498,7 @@ components:
                 endorsingBankIdentifier: 0
                 returnReason: returnReason
                 endorsingBankRoutingNumber: "231486745"
-                endorsingBankSequenceNumber: "1"
+                endorsingBankItemSequenceNumber: "1"
                 endorsingBankConversionIndicator: "1"
                 userField: Z
                 id: d1e26288
@@ -2692,7 +2692,7 @@ components:
                 endorsingBankIdentifier: 0
                 returnReason: returnReason
                 endorsingBankRoutingNumber: "231486745"
-                endorsingBankSequenceNumber: "1"
+                endorsingBankItemSequenceNumber: "1"
                 endorsingBankConversionIndicator: "1"
                 userField: Z
                 id: d1e26288
@@ -2703,7 +2703,7 @@ components:
                 endorsingBankIdentifier: 0
                 returnReason: returnReason
                 endorsingBankRoutingNumber: "231486745"
-                endorsingBankSequenceNumber: "1"
+                endorsingBankItemSequenceNumber: "1"
                 endorsingBankConversionIndicator: "1"
                 userField: Z
                 id: d1e26288
@@ -2900,7 +2900,7 @@ components:
                 endorsingBankIdentifier: 0
                 returnReason: A
                 endorsingBankRoutingNumber: "231486745"
-                endorsingBankSequenceNumber: "1"
+                endorsingBankItemSequenceNumber: "1"
                 endorsingBankConversionIndicator: "1"
                 userField: Z
                 id: d1e26288
@@ -2911,7 +2911,7 @@ components:
                 endorsingBankIdentifier: 0
                 returnReason: A
                 endorsingBankRoutingNumber: "231486745"
-                endorsingBankSequenceNumber: "1"
+                endorsingBankItemSequenceNumber: "1"
                 endorsingBankConversionIndicator: "1"
                 userField: Z
                 id: d1e26288
@@ -3117,7 +3117,7 @@ components:
                 endorsingBankIdentifier: 0
                 returnReason: A
                 endorsingBankRoutingNumber: "231486745"
-                endorsingBankSequenceNumber: "1"
+                endorsingBankItemSequenceNumber: "1"
                 endorsingBankConversionIndicator: "1"
                 userField: Z
                 id: d1e26288
@@ -3128,7 +3128,7 @@ components:
                 endorsingBankIdentifier: 0
                 returnReason: A
                 endorsingBankRoutingNumber: "231486745"
-                endorsingBankSequenceNumber: "1"
+                endorsingBankItemSequenceNumber: "1"
                 endorsingBankConversionIndicator: "1"
                 userField: Z
                 id: d1e26288
@@ -3353,7 +3353,7 @@ components:
                 endorsingBankIdentifier: 0
                 returnReason: returnReason
                 endorsingBankRoutingNumber: "231486745"
-                endorsingBankSequenceNumber: "1"
+                endorsingBankItemSequenceNumber: "1"
                 endorsingBankConversionIndicator: "1"
                 userField: Z
                 id: d1e26288
@@ -3364,7 +3364,7 @@ components:
                 endorsingBankIdentifier: 0
                 returnReason: returnReason
                 endorsingBankRoutingNumber: "231486745"
-                endorsingBankSequenceNumber: "1"
+                endorsingBankItemSequenceNumber: "1"
                 endorsingBankConversionIndicator: "1"
                 userField: Z
                 id: d1e26288
@@ -3558,7 +3558,7 @@ components:
                 endorsingBankIdentifier: 0
                 returnReason: returnReason
                 endorsingBankRoutingNumber: "231486745"
-                endorsingBankSequenceNumber: "1"
+                endorsingBankItemSequenceNumber: "1"
                 endorsingBankConversionIndicator: "1"
                 userField: Z
                 id: d1e26288
@@ -3569,7 +3569,7 @@ components:
                 endorsingBankIdentifier: 0
                 returnReason: returnReason
                 endorsingBankRoutingNumber: "231486745"
-                endorsingBankSequenceNumber: "1"
+                endorsingBankItemSequenceNumber: "1"
                 endorsingBankConversionIndicator: "1"
                 userField: Z
                 id: d1e26288
@@ -3766,7 +3766,7 @@ components:
                 endorsingBankIdentifier: 0
                 returnReason: A
                 endorsingBankRoutingNumber: "231486745"
-                endorsingBankSequenceNumber: "1"
+                endorsingBankItemSequenceNumber: "1"
                 endorsingBankConversionIndicator: "1"
                 userField: Z
                 id: d1e26288
@@ -3777,7 +3777,7 @@ components:
                 endorsingBankIdentifier: 0
                 returnReason: A
                 endorsingBankRoutingNumber: "231486745"
-                endorsingBankSequenceNumber: "1"
+                endorsingBankItemSequenceNumber: "1"
                 endorsingBankConversionIndicator: "1"
                 userField: Z
                 id: d1e26288
@@ -3983,7 +3983,7 @@ components:
                 endorsingBankIdentifier: 0
                 returnReason: A
                 endorsingBankRoutingNumber: "231486745"
-                endorsingBankSequenceNumber: "1"
+                endorsingBankItemSequenceNumber: "1"
                 endorsingBankConversionIndicator: "1"
                 userField: Z
                 id: d1e26288
@@ -3994,7 +3994,7 @@ components:
                 endorsingBankIdentifier: 0
                 returnReason: A
                 endorsingBankRoutingNumber: "231486745"
-                endorsingBankSequenceNumber: "1"
+                endorsingBankItemSequenceNumber: "1"
                 endorsingBankConversionIndicator: "1"
                 userField: Z
                 id: d1e26288
@@ -4249,7 +4249,7 @@ components:
               endorsingBankIdentifier: 0
               returnReason: returnReason
               endorsingBankRoutingNumber: "231486745"
-              endorsingBankSequenceNumber: "1"
+              endorsingBankItemSequenceNumber: "1"
               endorsingBankConversionIndicator: "1"
               userField: Z
               id: d1e26288
@@ -4260,7 +4260,7 @@ components:
               endorsingBankIdentifier: 0
               returnReason: returnReason
               endorsingBankRoutingNumber: "231486745"
-              endorsingBankSequenceNumber: "1"
+              endorsingBankItemSequenceNumber: "1"
               endorsingBankConversionIndicator: "1"
               userField: Z
               id: d1e26288
@@ -4454,7 +4454,7 @@ components:
               endorsingBankIdentifier: 0
               returnReason: returnReason
               endorsingBankRoutingNumber: "231486745"
-              endorsingBankSequenceNumber: "1"
+              endorsingBankItemSequenceNumber: "1"
               endorsingBankConversionIndicator: "1"
               userField: Z
               id: d1e26288
@@ -4465,7 +4465,7 @@ components:
               endorsingBankIdentifier: 0
               returnReason: returnReason
               endorsingBankRoutingNumber: "231486745"
-              endorsingBankSequenceNumber: "1"
+              endorsingBankItemSequenceNumber: "1"
               endorsingBankConversionIndicator: "1"
               userField: Z
               id: d1e26288
@@ -4662,7 +4662,7 @@ components:
               endorsingBankIdentifier: 0
               returnReason: A
               endorsingBankRoutingNumber: "231486745"
-              endorsingBankSequenceNumber: "1"
+              endorsingBankItemSequenceNumber: "1"
               endorsingBankConversionIndicator: "1"
               userField: Z
               id: d1e26288
@@ -4673,7 +4673,7 @@ components:
               endorsingBankIdentifier: 0
               returnReason: A
               endorsingBankRoutingNumber: "231486745"
-              endorsingBankSequenceNumber: "1"
+              endorsingBankItemSequenceNumber: "1"
               endorsingBankConversionIndicator: "1"
               userField: Z
               id: d1e26288
@@ -4879,7 +4879,7 @@ components:
               endorsingBankIdentifier: 0
               returnReason: A
               endorsingBankRoutingNumber: "231486745"
-              endorsingBankSequenceNumber: "1"
+              endorsingBankItemSequenceNumber: "1"
               endorsingBankConversionIndicator: "1"
               userField: Z
               id: d1e26288
@@ -4890,7 +4890,7 @@ components:
               endorsingBankIdentifier: 0
               returnReason: A
               endorsingBankRoutingNumber: "231486745"
-              endorsingBankSequenceNumber: "1"
+              endorsingBankItemSequenceNumber: "1"
               endorsingBankConversionIndicator: "1"
               userField: Z
               id: d1e26288
@@ -5115,7 +5115,7 @@ components:
               endorsingBankIdentifier: 0
               returnReason: returnReason
               endorsingBankRoutingNumber: "231486745"
-              endorsingBankSequenceNumber: "1"
+              endorsingBankItemSequenceNumber: "1"
               endorsingBankConversionIndicator: "1"
               userField: Z
               id: d1e26288
@@ -5126,7 +5126,7 @@ components:
               endorsingBankIdentifier: 0
               returnReason: returnReason
               endorsingBankRoutingNumber: "231486745"
-              endorsingBankSequenceNumber: "1"
+              endorsingBankItemSequenceNumber: "1"
               endorsingBankConversionIndicator: "1"
               userField: Z
               id: d1e26288
@@ -5320,7 +5320,7 @@ components:
               endorsingBankIdentifier: 0
               returnReason: returnReason
               endorsingBankRoutingNumber: "231486745"
-              endorsingBankSequenceNumber: "1"
+              endorsingBankItemSequenceNumber: "1"
               endorsingBankConversionIndicator: "1"
               userField: Z
               id: d1e26288
@@ -5331,7 +5331,7 @@ components:
               endorsingBankIdentifier: 0
               returnReason: returnReason
               endorsingBankRoutingNumber: "231486745"
-              endorsingBankSequenceNumber: "1"
+              endorsingBankItemSequenceNumber: "1"
               endorsingBankConversionIndicator: "1"
               userField: Z
               id: d1e26288
@@ -5528,7 +5528,7 @@ components:
               endorsingBankIdentifier: 0
               returnReason: A
               endorsingBankRoutingNumber: "231486745"
-              endorsingBankSequenceNumber: "1"
+              endorsingBankItemSequenceNumber: "1"
               endorsingBankConversionIndicator: "1"
               userField: Z
               id: d1e26288
@@ -5539,7 +5539,7 @@ components:
               endorsingBankIdentifier: 0
               returnReason: A
               endorsingBankRoutingNumber: "231486745"
-              endorsingBankSequenceNumber: "1"
+              endorsingBankItemSequenceNumber: "1"
               endorsingBankConversionIndicator: "1"
               userField: Z
               id: d1e26288
@@ -5745,7 +5745,7 @@ components:
               endorsingBankIdentifier: 0
               returnReason: A
               endorsingBankRoutingNumber: "231486745"
-              endorsingBankSequenceNumber: "1"
+              endorsingBankItemSequenceNumber: "1"
               endorsingBankConversionIndicator: "1"
               userField: Z
               id: d1e26288
@@ -5756,7 +5756,7 @@ components:
               endorsingBankIdentifier: 0
               returnReason: A
               endorsingBankRoutingNumber: "231486745"
-              endorsingBankSequenceNumber: "1"
+              endorsingBankItemSequenceNumber: "1"
               endorsingBankConversionIndicator: "1"
               userField: Z
               id: d1e26288
@@ -6263,7 +6263,7 @@ components:
               endorsingBankIdentifier: 0
               returnReason: returnReason
               endorsingBankRoutingNumber: "231486745"
-              endorsingBankSequenceNumber: "1"
+              endorsingBankItemSequenceNumber: "1"
               endorsingBankConversionIndicator: "1"
               userField: Z
               id: d1e26288
@@ -6274,7 +6274,7 @@ components:
               endorsingBankIdentifier: 0
               returnReason: returnReason
               endorsingBankRoutingNumber: "231486745"
-              endorsingBankSequenceNumber: "1"
+              endorsingBankItemSequenceNumber: "1"
               endorsingBankConversionIndicator: "1"
               userField: Z
               id: d1e26288
@@ -6468,7 +6468,7 @@ components:
               endorsingBankIdentifier: 0
               returnReason: returnReason
               endorsingBankRoutingNumber: "231486745"
-              endorsingBankSequenceNumber: "1"
+              endorsingBankItemSequenceNumber: "1"
               endorsingBankConversionIndicator: "1"
               userField: Z
               id: d1e26288
@@ -6479,7 +6479,7 @@ components:
               endorsingBankIdentifier: 0
               returnReason: returnReason
               endorsingBankRoutingNumber: "231486745"
-              endorsingBankSequenceNumber: "1"
+              endorsingBankItemSequenceNumber: "1"
               endorsingBankConversionIndicator: "1"
               userField: Z
               id: d1e26288
@@ -6676,7 +6676,7 @@ components:
               endorsingBankIdentifier: 0
               returnReason: A
               endorsingBankRoutingNumber: "231486745"
-              endorsingBankSequenceNumber: "1"
+              endorsingBankItemSequenceNumber: "1"
               endorsingBankConversionIndicator: "1"
               userField: Z
               id: d1e26288
@@ -6687,7 +6687,7 @@ components:
               endorsingBankIdentifier: 0
               returnReason: A
               endorsingBankRoutingNumber: "231486745"
-              endorsingBankSequenceNumber: "1"
+              endorsingBankItemSequenceNumber: "1"
               endorsingBankConversionIndicator: "1"
               userField: Z
               id: d1e26288
@@ -6893,7 +6893,7 @@ components:
               endorsingBankIdentifier: 0
               returnReason: A
               endorsingBankRoutingNumber: "231486745"
-              endorsingBankSequenceNumber: "1"
+              endorsingBankItemSequenceNumber: "1"
               endorsingBankConversionIndicator: "1"
               userField: Z
               id: d1e26288
@@ -6904,7 +6904,7 @@ components:
               endorsingBankIdentifier: 0
               returnReason: A
               endorsingBankRoutingNumber: "231486745"
-              endorsingBankSequenceNumber: "1"
+              endorsingBankItemSequenceNumber: "1"
               endorsingBankConversionIndicator: "1"
               userField: Z
               id: d1e26288
@@ -7129,7 +7129,7 @@ components:
               endorsingBankIdentifier: 0
               returnReason: returnReason
               endorsingBankRoutingNumber: "231486745"
-              endorsingBankSequenceNumber: "1"
+              endorsingBankItemSequenceNumber: "1"
               endorsingBankConversionIndicator: "1"
               userField: Z
               id: d1e26288
@@ -7140,7 +7140,7 @@ components:
               endorsingBankIdentifier: 0
               returnReason: returnReason
               endorsingBankRoutingNumber: "231486745"
-              endorsingBankSequenceNumber: "1"
+              endorsingBankItemSequenceNumber: "1"
               endorsingBankConversionIndicator: "1"
               userField: Z
               id: d1e26288
@@ -7334,7 +7334,7 @@ components:
               endorsingBankIdentifier: 0
               returnReason: returnReason
               endorsingBankRoutingNumber: "231486745"
-              endorsingBankSequenceNumber: "1"
+              endorsingBankItemSequenceNumber: "1"
               endorsingBankConversionIndicator: "1"
               userField: Z
               id: d1e26288
@@ -7345,7 +7345,7 @@ components:
               endorsingBankIdentifier: 0
               returnReason: returnReason
               endorsingBankRoutingNumber: "231486745"
-              endorsingBankSequenceNumber: "1"
+              endorsingBankItemSequenceNumber: "1"
               endorsingBankConversionIndicator: "1"
               userField: Z
               id: d1e26288
@@ -7542,7 +7542,7 @@ components:
               endorsingBankIdentifier: 0
               returnReason: A
               endorsingBankRoutingNumber: "231486745"
-              endorsingBankSequenceNumber: "1"
+              endorsingBankItemSequenceNumber: "1"
               endorsingBankConversionIndicator: "1"
               userField: Z
               id: d1e26288
@@ -7553,7 +7553,7 @@ components:
               endorsingBankIdentifier: 0
               returnReason: A
               endorsingBankRoutingNumber: "231486745"
-              endorsingBankSequenceNumber: "1"
+              endorsingBankItemSequenceNumber: "1"
               endorsingBankConversionIndicator: "1"
               userField: Z
               id: d1e26288
@@ -7759,7 +7759,7 @@ components:
               endorsingBankIdentifier: 0
               returnReason: A
               endorsingBankRoutingNumber: "231486745"
-              endorsingBankSequenceNumber: "1"
+              endorsingBankItemSequenceNumber: "1"
               endorsingBankConversionIndicator: "1"
               userField: Z
               id: d1e26288
@@ -7770,7 +7770,7 @@ components:
               endorsingBankIdentifier: 0
               returnReason: A
               endorsingBankRoutingNumber: "231486745"
-              endorsingBankSequenceNumber: "1"
+              endorsingBankItemSequenceNumber: "1"
               endorsingBankConversionIndicator: "1"
               userField: Z
               id: d1e26288
@@ -8280,7 +8280,7 @@ components:
             endorsingBankIdentifier: 0
             returnReason: returnReason
             endorsingBankRoutingNumber: "231486745"
-            endorsingBankSequenceNumber: "1"
+            endorsingBankItemSequenceNumber: "1"
             endorsingBankConversionIndicator: "1"
             userField: Z
             id: d1e26288
@@ -8291,7 +8291,7 @@ components:
             endorsingBankIdentifier: 0
             returnReason: returnReason
             endorsingBankRoutingNumber: "231486745"
-            endorsingBankSequenceNumber: "1"
+            endorsingBankItemSequenceNumber: "1"
             endorsingBankConversionIndicator: "1"
             userField: Z
             id: d1e26288
@@ -8485,7 +8485,7 @@ components:
             endorsingBankIdentifier: 0
             returnReason: returnReason
             endorsingBankRoutingNumber: "231486745"
-            endorsingBankSequenceNumber: "1"
+            endorsingBankItemSequenceNumber: "1"
             endorsingBankConversionIndicator: "1"
             userField: Z
             id: d1e26288
@@ -8496,7 +8496,7 @@ components:
             endorsingBankIdentifier: 0
             returnReason: returnReason
             endorsingBankRoutingNumber: "231486745"
-            endorsingBankSequenceNumber: "1"
+            endorsingBankItemSequenceNumber: "1"
             endorsingBankConversionIndicator: "1"
             userField: Z
             id: d1e26288
@@ -8693,7 +8693,7 @@ components:
             endorsingBankIdentifier: 0
             returnReason: A
             endorsingBankRoutingNumber: "231486745"
-            endorsingBankSequenceNumber: "1"
+            endorsingBankItemSequenceNumber: "1"
             endorsingBankConversionIndicator: "1"
             userField: Z
             id: d1e26288
@@ -8704,7 +8704,7 @@ components:
             endorsingBankIdentifier: 0
             returnReason: A
             endorsingBankRoutingNumber: "231486745"
-            endorsingBankSequenceNumber: "1"
+            endorsingBankItemSequenceNumber: "1"
             endorsingBankConversionIndicator: "1"
             userField: Z
             id: d1e26288
@@ -8910,7 +8910,7 @@ components:
             endorsingBankIdentifier: 0
             returnReason: A
             endorsingBankRoutingNumber: "231486745"
-            endorsingBankSequenceNumber: "1"
+            endorsingBankItemSequenceNumber: "1"
             endorsingBankConversionIndicator: "1"
             userField: Z
             id: d1e26288
@@ -8921,7 +8921,7 @@ components:
             endorsingBankIdentifier: 0
             returnReason: A
             endorsingBankRoutingNumber: "231486745"
-            endorsingBankSequenceNumber: "1"
+            endorsingBankItemSequenceNumber: "1"
             endorsingBankConversionIndicator: "1"
             userField: Z
             id: d1e26288
@@ -9300,7 +9300,7 @@ components:
           endorsingBankIdentifier: 0
           returnReason: returnReason
           endorsingBankRoutingNumber: "231486745"
-          endorsingBankSequenceNumber: "1"
+          endorsingBankItemSequenceNumber: "1"
           endorsingBankConversionIndicator: "1"
           userField: Z
           id: d1e26288
@@ -9311,7 +9311,7 @@ components:
           endorsingBankIdentifier: 0
           returnReason: returnReason
           endorsingBankRoutingNumber: "231486745"
-          endorsingBankSequenceNumber: "1"
+          endorsingBankItemSequenceNumber: "1"
           endorsingBankConversionIndicator: "1"
           userField: Z
           id: d1e26288
@@ -9742,7 +9742,7 @@ components:
           endorsingBankIdentifier: 0
           returnReason: A
           endorsingBankRoutingNumber: "231486745"
-          endorsingBankSequenceNumber: "1"
+          endorsingBankItemSequenceNumber: "1"
           endorsingBankConversionIndicator: "1"
           userField: Z
           id: d1e26288
@@ -9753,7 +9753,7 @@ components:
           endorsingBankIdentifier: 0
           returnReason: A
           endorsingBankRoutingNumber: "231486745"
-          endorsingBankSequenceNumber: "1"
+          endorsingBankItemSequenceNumber: "1"
           endorsingBankConversionIndicator: "1"
           userField: Z
           id: d1e26288
@@ -10438,7 +10438,7 @@ components:
         endorsingBankIdentifier: 0
         returnReason: returnReason
         endorsingBankRoutingNumber: "231486745"
-        endorsingBankSequenceNumber: "1"
+        endorsingBankItemSequenceNumber: "1"
         endorsingBankConversionIndicator: "1"
         userField: Z
         id: d1e26288
@@ -10467,7 +10467,7 @@ components:
           example: 2018-10-03T00:00:00Z
           format: date-time
           type: string
-        endorsingBankSequenceNumber:
+        endorsingBankItemSequenceNumber:
           description: EndorsingItemSequenceNumber is a number that identifies the
             item at the endorsing bank.
           example: "1"
@@ -11670,7 +11670,7 @@ components:
         endorsingBankIdentifier: 0
         returnReason: A
         endorsingBankRoutingNumber: "231486745"
-        endorsingBankSequenceNumber: "1"
+        endorsingBankItemSequenceNumber: "1"
         endorsingBankConversionIndicator: "1"
         userField: Z
         id: d1e26288
@@ -11699,7 +11699,7 @@ components:
           example: 2018-10-03T00:00:00Z
           format: date-time
           type: string
-        endorsingBankSequenceNumber:
+        endorsingBankItemSequenceNumber:
           description: EndorsingItemSequenceNumber is a number that identifies the
             item at the endorsing bank.
           example: "1"

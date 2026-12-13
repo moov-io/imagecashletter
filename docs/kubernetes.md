@@ -18,6 +18,12 @@ PONG
 
 Kubernetes manifest - save in a file (`imagecashletter.yaml`) and apply with `kubectl apply -f imagecashletter.yaml`.
 
+Notes on the manifest:
+
+- The image tag is pinned. Replace `v0.18.3` with the [release](https://github.com/moov-io/imagecashletter/releases) you want to run.
+- The default `MAX_UPLOAD_SIZE` is 100MB. The memory limit is `256Mi`. Raise the memory limit if you accept large uploads, or lower `MAX_UPLOAD_SIZE`.
+- The probes use the admin port (`9093`) endpoints `/ready` and `/live`.
+
 ```yaml
 apiVersion: v1
 kind: Namespace
@@ -43,7 +49,7 @@ spec:
       port: 9093
       targetPort: 9093
 ---
-apiVersion: extensions/v1beta1
+apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: imagecashletter
@@ -61,8 +67,8 @@ spec:
         app: imagecashletter
     spec:
       containers:
-      - image: moov/imagecashletter:latest
-        imagePullPolicy: Always
+      - image: moov/imagecashletter:v0.18.3
+        imagePullPolicy: IfNotPresent
         name: imagecashletter
         args:
           - -http.addr=:8083
@@ -77,20 +83,20 @@ spec:
         resources:
           limits:
             cpu: 0.1
-            memory: 50Mi
+            memory: 256Mi
           requests:
             cpu: 25m
             memory: 10Mi
         readinessProbe:
           httpGet:
-            path: /ping
-            port: 8083
+            path: /ready
+            port: 9093
           initialDelaySeconds: 5
           periodSeconds: 10
         livenessProbe:
           httpGet:
-            path: /ping
-            port: 8083
+            path: /live
+            port: 9093
           initialDelaySeconds: 5
           periodSeconds: 10
       restartPolicy: Always

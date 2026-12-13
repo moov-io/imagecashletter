@@ -1752,7 +1752,7 @@ components:
           format: 'date-time'
           description: BOFDEndorsementBusinessDate is the date of endorsement.
           example: '2018-10-03T00:00:00Z'
-        endorsingBankSequenceNumber:
+        endorsingBankItemSequenceNumber:
           type: string
           maxLength: 15
           description: EndorsingItemSequenceNumber is a number that identifies the item at the endorsing bank.
@@ -2848,7 +2848,7 @@ components:
           format: 'date-time'
           description: BOFDEndorsementBusinessDate is the date of endorsement.
           example: '2018-10-03T00:00:00Z'
-        endorsingBankSequenceNumber:
+        endorsingBankItemSequenceNumber:
           type: string
           maxLength: 15
           description: EndorsingItemSequenceNumber is a number that identifies the item at the endorsing bank.

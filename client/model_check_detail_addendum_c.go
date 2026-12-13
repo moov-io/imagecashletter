@@ -24,7 +24,7 @@ type CheckDetailAddendumC struct {
 	// BOFDEndorsementBusinessDate is the date of endorsement.
 	BofdEndorsementBusinessDate time.Time `json:"bofdEndorsementBusinessDate"`
 	// EndorsingItemSequenceNumber is a number that identifies the item at the endorsing bank.
-	EndorsingBankSequenceNumber string `json:"endorsingBankSequenceNumber,omitempty"`
+	EndorsingBankItemSequenceNumber string `json:"endorsingBankItemSequenceNumber"`
 	// TruncationIndicator identifies if the institution truncated the original check item.
 	TruncationIndicator string `json:"truncationIndicator"`
 	// EndorsingBankConversionIndicator is a code that indicates the conversion within the processing institution between original paper check, image, and IRD. The indicator is specific to the action of the institution identified in the EndorsingBankRoutingNumber.  * `0` - Did not convert physical document * `1` - Original paper converted to IRD * `2` - Original paper converted to image * `3` - IRD converted to another IRD * `4` - IRD converted to image of IRD * `5` - Image converted to an IRD * `6` - Image converted to another image (e.g., transcoded) * `7` - Did not convert image (e.g., same as source) * `8` - Undetermined
