@@ -93,14 +93,19 @@ func TestCashLetter_customSequenceNumber(t *testing.T) {
 	returnBundle := NewBundle(returnBundleHeader)
 	rd := mockReturnDetail()
 	rd.SetEceInstitutionItemSequenceNumber(4923)
-	rd.AddendumCount = 3
+	rd.AddendumCount = 4
 	firstReturnAddendumA := mockReturnDetailAddendumA()
 	firstReturnAddendumA.BOFDItemSequenceNumber = "000000000111222"
 	rd.AddReturnDetailAddendumA(firstReturnAddendumA)
 	secondReturnAddendumA := mockReturnDetailAddendumAWithoutBOFDItemSequenceNumber()
 	secondReturnAddendumA.RecordNumber = 2
 	rd.AddReturnDetailAddendumA(secondReturnAddendumA)
-	rd.AddReturnDetailAddendumD(mockReturnDetailAddendumD())
+	firstReturnAddendumD := mockReturnDetailAddendumD()
+	firstReturnAddendumD.EndorsingBankItemSequenceNumber = "000000000333444"
+	rd.AddReturnDetailAddendumD(firstReturnAddendumD)
+	secondReturnAddendumD := mockReturnDetailAddendumDWithoutEndorsingBankItemSequenceNumber()
+	secondReturnAddendumD.RecordNumber = 2
+	rd.AddReturnDetailAddendumD(secondReturnAddendumD)
 	returnBundle.AddReturnDetail(rd)
 
 	clh := mockCashLetterHeader()
@@ -136,7 +141,9 @@ func TestCashLetter_customSequenceNumber(t *testing.T) {
 	require.Len(t, cl.Bundles[1].Returns[0].ReturnDetailAddendumA, 2)
 	require.Equal(t, "000000000111222", cl.Bundles[1].Returns[0].ReturnDetailAddendumA[0].BOFDItemSequenceNumber, "should not have overwritten custom sequence number")
 	require.Equal(t, wantReturnSeq, cl.Bundles[1].Returns[0].ReturnDetailAddendumA[1].BOFDItemSequenceNumber, "should have populated empty sequence number")
-	require.Equal(t, wantReturnSeq, cl.Bundles[1].Returns[0].ReturnDetailAddendumD[0].EndorsingBankItemSequenceNumber)
+	require.Len(t, cl.Bundles[1].Returns[0].ReturnDetailAddendumD, 2)
+	require.Equal(t, "000000000333444", cl.Bundles[1].Returns[0].ReturnDetailAddendumD[0].EndorsingBankItemSequenceNumber, "should not have overwritten custom sequence number")
+	require.Equal(t, wantReturnSeq, cl.Bundles[1].Returns[0].ReturnDetailAddendumD[1].EndorsingBankItemSequenceNumber, "should have populated empty sequence number")
 }
 
 // TestCashLetterValidate_NilHeader verifies basic structural check for CashLetterHeader

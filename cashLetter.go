@@ -235,7 +235,9 @@ func (cl *CashLetter) build() error {
 			}
 
 			for x := range rd.ReturnDetailAddendumD {
-				rd.ReturnDetailAddendumD[x].SetEndorsingBankItemSequenceNumber(rdSequenceNumber)
+				if rd.ReturnDetailAddendumD[x].EndorsingBankItemSequenceNumber == "" {
+					rd.ReturnDetailAddendumD[x].SetEndorsingBankItemSequenceNumber(rdSequenceNumber)
+				}
 				rd.ReturnDetailAddendumD[x].RecordNumber = rdAddendumDRecordNumber
 				rdAddendumDRecordNumber++
 				if rdAddendumDRecordNumber > 99 {
