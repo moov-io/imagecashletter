@@ -21,8 +21,9 @@ Kubernetes manifest - save in a file (`imagecashletter.yaml`) and apply with `ku
 Notes on the manifest:
 
 - The image tag is pinned. Replace `v0.18.3` with the [release](https://github.com/moov-io/imagecashletter/releases) you want to run.
-- The default `MAX_UPLOAD_SIZE` is 100MB. The memory limit is `256Mi`. Raise the memory limit if you accept large uploads, or lower `MAX_UPLOAD_SIZE`.
-- The probes use the admin port (`9093`) endpoints `/ready` and `/live`.
+- The default `MAX_UPLOAD_SIZE` is 100MB. The memory limit is `256Mi`. Raise the memory limit if you accept large uploads.
+- `MAX_UPLOAD_SIZE` limits the v2 API (`/v2/files`) only. The v1 create route (`/files/create`) has no limit in the server, so set a request body limit at your ingress.
+- The liveness probe uses the admin endpoint `/live` on port `9093`. The readiness probe uses `/ping` on the HTTP port (`8083`), so the pod receives traffic only when the HTTP server answers. The admin endpoints do not check the HTTP server.
 
 ```yaml
 apiVersion: v1
@@ -89,8 +90,8 @@ spec:
             memory: 10Mi
         readinessProbe:
           httpGet:
-            path: /ready
-            port: 9093
+            path: /ping
+            port: 8083
           initialDelaySeconds: 5
           periodSeconds: 10
         livenessProbe:

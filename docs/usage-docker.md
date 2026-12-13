@@ -40,7 +40,7 @@ The server takes these command-line flags. In Docker, put them after the image n
 Set environment variables with `-e` (for example `-e MAX_UPLOAD_SIZE=1048576`). The [configuration settings](https://github.com/moov-io/imagecashletter#configuration-settings) list all of them.
 
 ```
-docker run -p 8083:8083 -p 9093:9093 -e FRB_COMPATIBILITY_MODE=true moov/imagecashletter:latest -log.format=json
+docker run -p 8083:8083 -p 9093:9093 -e MAX_UPLOAD_SIZE=10485760 moov/imagecashletter:latest -log.format=json
 ```
 
 The image does not read `HTTP_PORT` or `HEALTH_PORT`. To change a port, set `-http.addr` or `-admin.addr` and publish the same port.
@@ -58,11 +58,10 @@ services:
       - "8083:8083"
       - "9093:9093"
     environment:
-      MAX_UPLOAD_SIZE: "104857600"
-      FRB_COMPATIBILITY_MODE: "true"
+      MAX_UPLOAD_SIZE: "10485760"
 ```
 
-The image does not contain `curl` or `wget`, so a Compose `healthcheck` that runs one of them cannot work. Check the service from the host instead (`curl http://localhost:9093/ready`) or use the `/live` and `/ready` endpoints in your orchestrator.
+The image does not contain `curl` or `wget`, so a Compose `healthcheck` that runs one of them cannot work. Check the service from the host instead (`curl http://localhost:8083/ping`) or use the `/ping` and admin `/live` endpoints in your orchestrator.
 
 List files stored in-memory:
 ```
