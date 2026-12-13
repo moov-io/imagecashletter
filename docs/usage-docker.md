@@ -27,12 +27,55 @@ docker run -p 8083:8083 -p 9093:9093 moov/imagecashletter:latest
 
 The same HTTP API is served by `go run ./cmd/server` (listens on `:8083`, admin on `:9093`).
 
+## Flags and environment variables
+
+The server takes these command-line flags. In Docker, put them after the image name (or in `command:` in Compose).
+
+| Flag | Description | Default |
+|------|-------------|---------|
+| `-http.addr` | HTTP listen address | `:8083` |
+| `-admin.addr` | Admin listen address (`/live`, `/ready` and `/metrics`) | `:9093` |
+| `-log.format` | Log line format: `json` or `plain` | `plain` |
+
+Set environment variables with `-e` (for example `-e MAX_UPLOAD_SIZE=1048576`). The [configuration settings](https://github.com/moov-io/imagecashletter#configuration-settings) list all of them.
+
+```
+docker run -p 8083:8083 -p 9093:9093 -e MAX_UPLOAD_SIZE=10485760 moov/imagecashletter:latest -log.format=json
+```
+
+The image does not read `HTTP_PORT` or `HEALTH_PORT`. To change a port, set `-http.addr` or `-admin.addr` and publish the same port.
+
+## Docker Compose
+
+Save this as `compose.yaml` and start it with `docker compose up`:
+
+```yaml
+services:
+  imagecashletter:
+    image: moov/imagecashletter:v0.18.3
+    command: ["-log.format=json"]
+    ports:
+      - "8083:8083"
+      - "9093:9093"
+    environment:
+      MAX_UPLOAD_SIZE: "10485760"
+```
+
+The image does not contain `curl` or `wget`, so a Compose `healthcheck` that runs one of them cannot work. Check the service from the host instead (`curl http://localhost:8083/ping`) or use `/ping` on port `8083` in your orchestrator.
+
 List files stored in-memory:
 ```
 curl localhost:8083/files
 ```
 ```
 null
+```
+
+The examples below read the sample files in this repository (`./test/testdata/...`). Clone it over HTTPS and run the commands from the repository root:
+
+```
+git clone https://github.com/moov-io/imagecashletter.git
+cd imagecashletter
 ```
 
 Upload an x9 file (v1, EBCDIC):

@@ -12,9 +12,9 @@ Download the [latest Moov ImageCashLetter server release](https://github.com/moo
 
 ```sh
 $ ./imagecashletter-linux-amd64
-ts=2026-11-14T16:00:06Z msg="Starting moov-io/imagecashletter server version v0.17.1" level=info package=main
-ts=2026-11-14T16:00:06Z msg="admin server listening on [::]:9093" level=info package=main
-ts=2026-11-14T16:00:06Z msg="binding to :8083 for HTTP server" level=info package=main
+ts=2026-12-13T16:05:42Z msg="Starting moov-io/imagecashletter server version v0.18.3" level=info package=main
+ts=2026-12-13T16:05:42Z msg="binding to :8083 for HTTP server" level=info package=main
+ts=2026-12-13T16:05:42Z msg="admin server listening on [::]:9093" level=info package=main
 ```
 
 ## Connecting to Moov ImageCashLetter

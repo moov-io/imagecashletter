@@ -21,29 +21,28 @@ We use GitHub to manage reviews of pull requests.
   you and us a good deal of inspiration.
 
 * Relevant coding style guidelines are the [Go Code Review
-  Comments](https://code.google.com/p/go-wiki/wiki/CodeReviewComments)
+  Comments](https://go.dev/wiki/CodeReviewComments)
   and the _Formatting and style_ section of Peter Bourgon's [Go: Best
   Practices for Production
-  Environments](http://peter.bourgon.org/go-in-production/#formatting-and-style).
+  Environments](https://peter.bourgon.org/go-in-production/#formatting-and-style).
 
 * When in doubt follow the [Go Proverbs](https://go-proverbs.github.io/)
 
 ## Getting the code
 
-We recommend using additional git remote's for pushing/pulling code. Go cares about where the `imagecashletter` project lives relative to [GOPATH](http://golang.org/doc/code.html#GOPATH).
+We recommend using additional git remote's for pushing/pulling code. This project uses [Go Modules](https://go.dev/blog/using-go-modules), so you can clone it to any directory.
 
 To pull our source code run:
 
 ```
-$ go get github.com/moov-io/imagecashletter
+$ git clone https://github.com/moov-io/imagecashletter.git
+$ cd imagecashletter
 ```
 
 Then, add your (or another user's) fork.
 
 ```
-$ cd $GOPATH/src/github.com/moov-io/imagecashletter
-
-$ git remote add $user git@github.com:$user/imagecashletter.git
+$ git remote add $user https://github.com/$user/imagecashletter.git
 
 $ git fetch $user
 ```
@@ -64,7 +63,7 @@ A good quality PR will have the following characteristics:
 
 A good PR should be able to flow through a peer review system easily and quickly.
 
-Our Build pipeline utilizes [Travis-CI](https://travis-ci.com/moov-io/x9) to enforce many tools that you should add to your editor before issuing a pull request. Learn more about these tools on our [Go Report card](https://goreportcard.com/report/github.com/moov-io/imagecashletter)
+Our build pipeline uses [GitHub Actions](https://github.com/moov-io/imagecashletter/actions) to enforce many tools that you should add to your editor before issuing a pull request. Learn more about these tools on our [Go Report card](https://goreportcard.com/report/github.com/moov-io/imagecashletter)
 
 ## Benchmarks and Profiling 
 
@@ -118,6 +117,6 @@ Profiling
 
 ## Format Specification
 
-* [ImageCAshLetter File Formatting](https://www.frbservices.org/assets/financial-services/check/setup/frb-x937-standards-reference.pdf)
+* [ImageCAshLetter File Formatting](https://www.frbservices.org/binaries/content/assets/crsocms/financial-services/check/setup/frb-x937-standards-reference.pdf)
 
 ## Inspiration 

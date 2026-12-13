@@ -74,6 +74,13 @@ curl localhost:8083/files
 null
 ```
 
+The examples below read the sample files in this repository (`./test/testdata/...`). Clone it over HTTPS and run the commands from the repository root:
+
+```
+git clone https://github.com/moov-io/imagecashletter.git
+cd imagecashletter
+```
+
 Upload an x9 file (v1, EBCDIC):
 
 `POST /files/create` accepts JSON (`Content-Type: application/json`) or a raw ICL body. Raw bodies are always read as variable-length EBCDIC (`ReadVariableLineLengthOption` and `ReadEbcdicEncodingOption` are always set). Use `valid-ebcdic.x937`; an ASCII file such as `valid-ascii.x937` will fail with a `FileCreationDate` mandatory-field error.
@@ -207,12 +214,12 @@ By design, ImageCashLetter  **does not persist** (save) any data about the files
 This project uses [Go Modules](https://go.dev/blog/using-go-modules) and Go v1.26 or newer. See [Golang's install instructions](https://golang.org/doc/install) for help setting up Go. You can download the source code and we offer [tagged and released versions](https://github.com/moov-io/imagecashletter/releases/latest) as well. We highly recommend you use a tagged release for production.
 
 ```
-$ git clone git@github.com:moov-io/imagecashletter.git
+# Add the library to your own Go module (run this inside your module's directory)
+$ go get github.com/moov-io/imagecashletter@v0.18.3
+
+# Optional: clone the repository over HTTPS to read the docs and run the examples
+$ git clone https://github.com/moov-io/imagecashletter.git
 $ cd imagecashletter
-
-# Pull down into the Go Module cache (omit -u so Go does not bump the module's go directive)
-$ go get github.com/moov-io/imagecashletter
-
 $ go doc github.com/moov-io/imagecashletter CashLetter
 ```
 
@@ -289,7 +296,7 @@ This project uses [Go Modules](https://go.dev/blog/using-go-modules) and Go v1.2
 
 ### Releasing
 
-To make a release of imagecashletter simply open a pull request with `CHANGELOG.md` and `version.go` updated with the next version number and details. You'll also need to push the tag (i.e. `git push origin v1.0.0`) to origin in order for CI to make the release.
+To make a release of imagecashletter push a tag (i.e. `git push origin v1.0.0`) to origin. CI then creates the GitHub Release and uploads the release assets and Docker images. Release notes are kept in [GitHub Releases](https://github.com/moov-io/imagecashletter/releases). `CHANGELOG.md` is no longer updated (since v0.13.0).
 
 ### Testing
 

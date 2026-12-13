@@ -11,12 +11,12 @@ menubar: docs-menu
 This project uses [Go Modules](https://go.dev/blog/using-go-modules) and Go v1.26 or newer. See [Golang's install instructions](https://golang.org/doc/install) for help setting up Go. You can download the source code and we offer [tagged and released versions](https://github.com/moov-io/imagecashletter/releases/latest) as well. We highly recommend you use a tagged release for production.
 
 ```
-$ git clone git@github.com:moov-io/imagecashletter.git
+# Add the library to your own Go module (run this inside your module's directory)
+$ go get github.com/moov-io/imagecashletter@v0.18.3
+
+# Optional: clone the repository over HTTPS to read the docs and run the examples
+$ git clone https://github.com/moov-io/imagecashletter.git
 $ cd imagecashletter
-
-# Pull down into the Go Module cache (omit -u so Go does not bump the module's go directive)
-$ go get github.com/moov-io/imagecashletter
-
 $ go doc github.com/moov-io/imagecashletter CashLetter
 ```
 
