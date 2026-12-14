@@ -181,7 +181,9 @@ func (cl *CashLetter) build() error {
 
 			// Set Addenda SequenceNumber and RecordNumber
 			for i := range cd.CheckDetailAddendumA {
-				cd.CheckDetailAddendumA[i].SetBOFDItemSequenceNumber(cdSequenceNumber)
+				if cd.CheckDetailAddendumA[i].BOFDItemSequenceNumber == "" {
+					cd.CheckDetailAddendumA[i].SetBOFDItemSequenceNumber(cdSequenceNumber)
+				}
 				cd.CheckDetailAddendumA[i].RecordNumber = cdAddendumARecordNumber
 				cdAddendumARecordNumber++
 				if cdAddendumARecordNumber > 9 {
