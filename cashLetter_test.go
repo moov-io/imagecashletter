@@ -73,9 +73,11 @@ func TestCashLetter_customSequenceNumber(t *testing.T) {
 	cd.AddendumCount = 4
 	firstAddendumA := mockCheckDetailAddendumA()
 	firstAddendumA.RecordNumber = 1
+	firstAddendumA.BOFDItemSequenceNumber = "000000000111222"
 	cd.AddCheckDetailAddendumA(firstAddendumA)
 	secondAddendumA := mockCheckDetailAddendumA()
 	secondAddendumA.RecordNumber = 2
+	secondAddendumA.BOFDItemSequenceNumber = ""
 	cd.AddCheckDetailAddendumA(secondAddendumA)
 	firstAddendumC := mockCheckDetailAddendumC()
 	firstAddendumC.RecordNumber = 1
@@ -126,7 +128,8 @@ func TestCashLetter_customSequenceNumber(t *testing.T) {
 	require.Len(t, cl.Bundles[0].Checks[0].CheckDetailAddendumA, 2)
 	require.Equal(t, 1, cl.Bundles[0].Checks[0].CheckDetailAddendumA[0].RecordNumber)
 	require.Equal(t, 2, cl.Bundles[0].Checks[0].CheckDetailAddendumA[1].RecordNumber)
-	require.Equal(t, wantCheckSeq, cl.Bundles[0].Checks[0].CheckDetailAddendumA[0].BOFDItemSequenceNumber)
+	require.Equal(t, "000000000111222", cl.Bundles[0].Checks[0].CheckDetailAddendumA[0].BOFDItemSequenceNumber, "should not have overwritten custom sequence number")
+	require.Equal(t, wantCheckSeq, cl.Bundles[0].Checks[0].CheckDetailAddendumA[1].BOFDItemSequenceNumber, "should have populated empty sequence number")
 
 	// CheckDetailAddendumC
 	require.Len(t, cl.Bundles[0].Checks[0].CheckDetailAddendumC, 2)
