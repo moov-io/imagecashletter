@@ -215,16 +215,27 @@ func TestImageViewData_Base64String(t *testing.T) {
 }
 
 func TestDecodeImageData(t *testing.T) {
-	data := base64Encode("hello, world")
-
-	ivData := &ImageViewData{
-		ImageData: data,
+	cases := []struct {
+		name string
+		raw  string
+	}{
+		{name: "no padding (mod 3 == 0)", raw: "hello, world"},
+		{name: "single = padding (mod 3 == 2)", raw: "hello"},
+		{name: "double == padding (mod 3 == 1)", raw: "hello, world!"},
+		{name: "binary TIFF header with padding", raw: "II*\x00\x08\x00\x00\x00"},
 	}
 
-	decoded, err := ivData.DecodeImageData()
-	require.NoError(t, err)
-	require.NotEmpty(t, decoded)
-	require.Equal(t, "hello, world", string(decoded))
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			ivData := mockImageViewData()
+			ivData.ImageData = base64Encode(tc.raw)
+
+			decoded, err := ivData.DecodeImageData()
+			require.NoError(t, err)
+			require.Equal(t, []byte(tc.raw), decoded)
+			require.Equal(t, tc.raw, ivData.ImageDataField())
+		})
+	}
 }
 
 // TestClippingCoordinateFieldMethods verifies that each ClippingCoordinate

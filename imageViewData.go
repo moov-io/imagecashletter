@@ -538,5 +538,5 @@ func (ivData *ImageViewData) DecodeImageData() ([]byte, error) {
 	if n == 0 || err != nil {
 		return nil, err
 	}
-	return out, nil
+	return out[:n], nil
 }
