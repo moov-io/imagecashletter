@@ -176,6 +176,15 @@ func ReadLittleEndianVariableLengthOption() ReaderOption {
 	}
 }
 
+func ReadSplitFuncOption(split bufio.SplitFunc) ReaderOption {
+	return func(r *Reader) {
+		if split == nil {
+			return
+		}
+		r.scanner.Split(split)
+	}
+}
+
 // ReadEbcdicEncodingOption allows Reader to decode scanned lines from EBCDIC to UTF-8
 func ReadEbcdicEncodingOption() ReaderOption {
 	return func(r *Reader) {
