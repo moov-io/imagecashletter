@@ -10,6 +10,8 @@ import (
 	"crypto/rand"
 	"encoding/binary"
 	"encoding/json"
+	"fmt"
+	"io"
 	"os"
 	"path/filepath"
 	"strconv"
@@ -121,6 +123,101 @@ func TestICL_ReadLittleEndianVariableLengthOption(t *testing.T) {
 	exp := strings.ReplaceAll(string(expected), "\r\n", "\n")
 	act := strings.ReplaceAll(string(actual), "\r\n", "\n")
 	require.Equal(t, exp, act)
+}
+
+func scanLengthIncludingPrefix(data []byte, atEOF bool) (advance int, token []byte, err error) {
+	if atEOF && len(data) == 0 {
+		return 0, nil, nil
+	}
+	if len(data) < 4 {
+		if atEOF {
+			return 0, nil, io.ErrUnexpectedEOF
+		}
+		return 0, nil, nil
+	}
+	n := int(binary.BigEndian.Uint32(data[:4]))
+	if n < 4 {
+		return 0, nil, fmt.Errorf("invalid record length %d", n)
+	}
+	if n > len(data) {
+		if atEOF {
+			return 0, nil, io.ErrUnexpectedEOF
+		}
+		return 0, nil, nil
+	}
+	return n, data[4:n], nil
+}
+
+func convertLengthToIncludePrefix(t *testing.T, data []byte) []byte {
+	t.Helper()
+	var out []byte
+	for pos := 0; pos < len(data); {
+		require.LessOrEqual(t, pos+4, len(data))
+		size := int(binary.BigEndian.Uint32(data[pos : pos+4]))
+		end := pos + 4 + size
+		require.LessOrEqual(t, end, len(data))
+		out = binary.BigEndian.AppendUint32(out, uint32(size+4))
+		out = append(out, data[pos+4:end]...)
+		pos = end
+	}
+	return out
+}
+
+func TestICL_ReadSplitFuncOption(t *testing.T) {
+	bigEndianData, err := os.ReadFile(filepath.Join("test", "testdata", "valid-ascii.x937"))
+	require.NoError(t, err)
+	data := convertLengthToIncludePrefix(t, bigEndianData)
+
+	expected, err := os.ReadFile(filepath.Join("test", "testdata", "valid-x937.json"))
+	require.NoError(t, err)
+
+	t.Run("custom split function reads the file", func(t *testing.T) {
+		r := NewReader(bytes.NewReader(data), ReadSplitFuncOption(scanLengthIncludingPrefix))
+		iclFile, err := r.Read()
+		require.NoError(t, err)
+		require.NoError(t, iclFile.Validate())
+
+		actual, err := json.MarshalIndent(iclFile, "", "    ")
+		require.NoError(t, err)
+		require.Equal(t, strings.ReplaceAll(string(expected), "\r\n", "\n"), strings.ReplaceAll(string(actual), "\r\n", "\n"))
+	})
+
+	t.Run("split function is used for every record", func(t *testing.T) {
+		calls := 0
+		counting := func(data []byte, atEOF bool) (int, []byte, error) {
+			calls++
+			return scanLengthIncludingPrefix(data, atEOF)
+		}
+		_, err := NewReader(bytes.NewReader(data), ReadSplitFuncOption(counting)).Read()
+		require.NoError(t, err)
+		require.Greater(t, calls, 1)
+	})
+
+	t.Run("split function error is returned", func(t *testing.T) {
+		_, err := NewReader(bytes.NewReader(data[:len(data)-1]), ReadSplitFuncOption(scanLengthIncludingPrefix)).Read()
+		require.ErrorContains(t, err, io.ErrUnexpectedEOF.Error())
+	})
+
+	t.Run("nil split function keeps the default splitter", func(t *testing.T) {
+		fd, err := os.Open(filepath.Join("cmd", "readImageCashLetter", "BNK20181015-A.icl"))
+		require.NoError(t, err)
+		defer fd.Close()
+
+		iclFile, err := NewReader(fd, ReadSplitFuncOption(nil)).Read()
+		require.NoError(t, err)
+		require.NoError(t, iclFile.Validate())
+	})
+
+	t.Run("nil split function keeps the configured splitter", func(t *testing.T) {
+		iclFile, err := NewReader(bytes.NewReader(bigEndianData), ReadVariableLineLengthOption(), ReadSplitFuncOption(nil)).Read()
+		require.NoError(t, err)
+		require.NoError(t, iclFile.Validate())
+	})
+
+	t.Run("default splitting is used without the option", func(t *testing.T) {
+		_, err := NewReader(bytes.NewReader(data)).Read()
+		require.Error(t, err)
+	})
 }
 
 func TestICL_EBCDICEncodingOption(t *testing.T) {
