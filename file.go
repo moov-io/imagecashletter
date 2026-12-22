@@ -245,6 +245,7 @@ func (f *File) Create() error {
 
 		if len(cl.GetCreditItems()) > 0 {
 			fileTotalRecordCount = fileTotalRecordCount + len(cl.GetCreditItems())
+			fileTotalItemCount = fileTotalItemCount + len(cl.GetCreditItems())
 			creditIndicator = 1
 		}
 
