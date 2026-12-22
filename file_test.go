@@ -72,6 +72,29 @@ func TestFileCreate_TotalRecordCount(t *testing.T) {
 	require.Equal(t, written, file.Control.TotalRecordCount)
 }
 
+func TestFileCreate_TotalItemCountCreditItems(t *testing.T) {
+	cd := mockCheckDetail()
+	cd.AddCheckDetailAddendumA(mockCheckDetailAddendumA())
+	cd.AddCheckDetailAddendumB(mockCheckDetailAddendumB())
+	cd.AddCheckDetailAddendumC(mockCheckDetailAddendumC())
+	bundle := NewBundle(mockBundleHeader())
+	bundle.AddCheckDetail(cd)
+
+	cl := NewCashLetter(mockCashLetterHeader())
+	cl.AddCreditItem(mockCreditItem())
+	cl.AddBundle(bundle)
+	require.NoError(t, cl.Create())
+
+	file := NewFile().SetHeader(mockFileHeader())
+	file.AddCashLetter(cl)
+	require.NoError(t, file.Create())
+
+	// CreditTotalIndicator 1 means the Credit Item is included in the item totals
+	require.Equal(t, 1, file.Control.CreditTotalIndicator)
+	require.Equal(t, 2, cl.CashLetterControl.CashLetterItemsCount)
+	require.Equal(t, 2, file.Control.TotalItemCount)
+}
+
 func TestFile_FileFromJSON(t *testing.T) {
 	bs, err := os.ReadFile(filepath.Join("test", "testdata", "icl-valid.json"))
 	require.NoError(t, err)
