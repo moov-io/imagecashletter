@@ -58,7 +58,7 @@ func WriteEbcdicEncodingOption() WriterOption {
 func (w *Writer) writeLine(record FileRecord) error {
 	// Build the exact bytes of the record first: the variable length prefix must count what is
 	// written, which differs from record.String() for EBCDIC output (one byte per rune, and the
-	// raw ImageData of an ImageViewData record).
+	// image payload of an ImageViewData record).
 	var line string
 	var image []byte
 	if w.EbcdicEncoding {
@@ -68,7 +68,7 @@ func (w *Writer) writeLine(record FileRecord) error {
 			if err != nil {
 				return err
 			}
-			line, image = encoded, ivData.ImageData
+			line, image = encoded, ivData.imageDataBytes()
 		} else {
 			// no binary data in record, encode entire line
 			encoded, err := encoding.EBCDIC.NewEncoder().String(record.String())

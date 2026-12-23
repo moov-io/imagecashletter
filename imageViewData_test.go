@@ -32,7 +32,7 @@ func mockImageViewData() ImageViewData {
 	ivData.ImageReferenceKey = ""
 	ivData.LengthDigitalSignature = "0    "
 	ivData.DigitalSignature = []byte("")
-	ivData.LengthImageData = "0000001"
+	ivData.LengthImageData = "0000000"
 	ivData.ImageData = []byte("")
 	return ivData
 }
@@ -56,7 +56,7 @@ func TestMockImageViewData(t *testing.T) {
 	require.Equal(t, "", ivData.ImageReferenceKey)
 	require.Equal(t, "0    ", ivData.LengthDigitalSignature)
 	require.Equal(t, []byte(""), ivData.DigitalSignature)
-	require.Equal(t, "0000001", ivData.LengthImageData)
+	require.Equal(t, "0000000", ivData.LengthImageData)
 	require.Equal(t, []byte(""), ivData.ImageData)
 }
 
@@ -65,9 +65,16 @@ func TestImageViewData_ImageDataFieldDoesNotPad(t *testing.T) {
 	ivData.LengthImageData = "0000100"
 	ivData.ImageData = []byte{0x41, 0x42, 0x43}
 	require.Equal(t, "ABC", ivData.ImageDataField())
+	require.Equal(t, "0000003", ivData.LengthImageDataField())
+
+	parsed := NewImageViewData()
+	require.NoError(t, parsed.Parse(ivData.String()))
+	require.Equal(t, []byte("ABC"), parsed.ImageData)
+	require.Equal(t, "0000003", parsed.LengthImageDataField())
 
 	ivData.LengthImageData = "0000001"
 	require.Equal(t, "A", ivData.ImageDataField())
+	require.Equal(t, "0000001", ivData.LengthImageDataField())
 }
 
 // testIVDataString validates that a known parsed ImageViewData can return to a string of the same value

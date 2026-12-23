@@ -187,6 +187,10 @@ func (cdAddendumB *CheckDetailAddendumB) MicrofilmArchiveSequenceNumberField() s
 
 // LengthImageReferenceKeyField gets the LengthImageReferenceKey field
 func (cdAddendumB *CheckDetailAddendumB) LengthImageReferenceKeyField() string {
+	n := cdAddendumB.parseNumField(cdAddendumB.LengthImageReferenceKey)
+	if n > maxImageReferenceKeyLength || n < 0 {
+		return cdAddendumB.numericField(0, 4)
+	}
 	return cdAddendumB.stringField(cdAddendumB.LengthImageReferenceKey, 4)
 }
 

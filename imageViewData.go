@@ -349,8 +349,9 @@ func (ivData *ImageViewData) toString(inclImage bool) string {
 	buf.WriteString(ivData.DigitalSignatureField())
 	buf.WriteString(ivData.LengthImageDataField())
 	if inclImage {
-		buf.Grow(len(ivData.ImageData))
-		buf.WriteString(ivData.ImageDataField())
+		image := ivData.imageDataBytes()
+		buf.Grow(len(image))
+		buf.WriteString(string(image))
 	}
 	return buf.String()
 }
@@ -472,6 +473,10 @@ func (ivData *ImageViewData) ClippingCoordinateV2Field() string {
 
 // LengthImageReferenceKeyField gets the LengthImageReferenceKey field
 func (ivData *ImageViewData) LengthImageReferenceKeyField() string {
+	n := ivData.parseNumField(ivData.LengthImageReferenceKey)
+	if n > maxImageReferenceKeyLength || n < 0 {
+		return ivData.numericField(0, 4)
+	}
 	return ivData.stringField(ivData.LengthImageReferenceKey, 4)
 }
 
@@ -486,6 +491,10 @@ func (ivData *ImageViewData) ImageReferenceKeyField() string {
 
 // LengthDigitalSignatureField gets the LengthDigitalSignature field
 func (ivData *ImageViewData) LengthDigitalSignatureField() string {
+	n := ivData.parseNumField(ivData.LengthDigitalSignature)
+	if n > maxDigitalSignatureLength || n < 0 {
+		return ivData.numericField(0, 5)
+	}
 	return ivData.alphaField(ivData.LengthDigitalSignature, 5)
 }
 
@@ -499,27 +508,35 @@ func (ivData *ImageViewData) DigitalSignatureField() string {
 	return ivData.alphaField(s, uint(max))
 }
 
-// LengthImageDataField gets the LengthImageData field
+// LengthImageDataField gets the LengthImageData field. It counts the bytes ImageDataField
+// writes, so a larger declared length cannot size the output.
 func (ivData *ImageViewData) LengthImageDataField() string {
-	return ivData.alphaField(ivData.LengthImageData, 7)
+	return ivData.numericField(len(ivData.imageDataBytes()), 7)
+}
+
+// imageDataBytes is the image payload String() and the writer emit. It never grows past
+// the actual image (or the decoded base64 payload). A larger declared LengthImageData is
+// input and must not size the output.
+func (ivData *ImageViewData) imageDataBytes() []byte {
+	if decoded, err := ivData.DecodeImageData(); len(decoded) > 0 && err == nil {
+		return decoded
+	}
+	max := ivData.parseNumField(ivData.LengthImageData)
+	if !validSizeInt(max) {
+		return nil
+	}
+	if max > len(ivData.ImageData) {
+		max = len(ivData.ImageData)
+	}
+	if max == 0 {
+		return nil
+	}
+	return ivData.ImageData[:max]
 }
 
 // ImageDataField gets the ImageData field []byte to string
 func (ivData *ImageViewData) ImageDataField() string {
-	// Try and decode our image data, otherwise use the raw bytes.
-	if decoded, err := ivData.DecodeImageData(); len(decoded) > 0 && err == nil {
-		return ivData.alphaField(string(decoded[:]), uint(len(decoded)))
-	}
-
-	// Return the untouched image data, truncated to the declared length. Never pad past the
-	// image itself: the declared length is input and would otherwise size the output.
-	s := string(ivData.ImageData[:])
-
-	max := ivData.parseNumField(ivData.LengthImageData)
-	if !validSizeInt(max) {
-		return ""
-	}
-	return ivData.alphaField(s, uint(min(max, len(s))))
+	return string(ivData.imageDataBytes())
 }
 
 // DecodeImageData attempts to read ImageData as a base64 blob. Other formats may be

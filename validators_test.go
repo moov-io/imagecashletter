@@ -42,7 +42,7 @@ func TestValidSize(t *testing.T) {
 	t.Run("don't grow", func(t *testing.T) {
 		cdAddendumB := &CheckDetailAddendumB{}
 		cdAddendumB.LengthImageReferenceKey = fmt.Sprintf("%0.0f", 1e9)
-		require.Equal(t, "0               1000                        ", cdAddendumB.String())
+		require.Equal(t, "0               0000                        ", cdAddendumB.String())
 
 		// 1e7 is below maxBufferGrowth but above the 4-digit image reference key field.
 		cdAddendumB.LengthImageReferenceKey = "10000000"
@@ -52,7 +52,7 @@ func TestValidSize(t *testing.T) {
 		ivData.LengthImageReferenceKey = fmt.Sprintf("%0.0f", 1e9)
 		ivData.LengthDigitalSignature = fmt.Sprintf("%0.0f", 1e9)
 		ivData.LengthImageData = fmt.Sprintf("%0.0f", 1e9)
-		expected := "00000000000010101                                                                 0                1000100001000000"
+		expected := "00000000000010101                                                                 0                0000000000000000"
 		require.Equal(t, expected, ivData.String())
 
 		ivData.LengthImageReferenceKey = "10000000"
@@ -63,7 +63,7 @@ func TestValidSize(t *testing.T) {
 
 		rdAddendumC := &ReturnDetailAddendumC{}
 		rdAddendumC.LengthImageReferenceKey = fmt.Sprintf("%0.0f", 1e9)
-		expected = "0               1000                        "
+		expected = "0               0000                        "
 		require.Equal(t, expected, rdAddendumC.String())
 
 		ug := &UserGeneral{}

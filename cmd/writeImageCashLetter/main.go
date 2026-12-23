@@ -199,7 +199,7 @@ func write(path string) {
 					ivData.ImageReferenceKey = ""
 					ivData.LengthDigitalSignature = "0    "
 					ivData.DigitalSignature = []byte("")
-					ivData.LengthImageData = "0000001"
+					ivData.LengthImageData = "0000000"
 					ivData.ImageData = []byte("")
 
 					ivAnalysis := imagecashletter.NewImageViewAnalysis()

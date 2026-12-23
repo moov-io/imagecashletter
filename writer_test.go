@@ -271,8 +271,9 @@ func TestWriteLine_VariableLengthPrefixMatchesBytes(t *testing.T) {
 	iv.LengthImageReferenceKey = "0000"
 	iv.LengthDigitalSignature = "0"
 	iv.LengthImageData = "0000001"
-	// Bytes after the declared image length used to be written while the 4-byte
-	// prefix still counted record.String(), so a reader treated them as the next record.
+	// Extra image bytes used to be written while the 4-byte prefix counted record.String(),
+	// so a reader treated them as the next record. The prefix now matches the bytes written,
+	// and the image is truncated to the declared length.
 	iv.ImageData = []byte{0x20, 0x00, 0x00, 0x00, 0x50, 0xF2, 0xF5}
 
 	var buf bytes.Buffer
