@@ -60,6 +60,16 @@ func TestMockImageViewData(t *testing.T) {
 	require.Equal(t, []byte(""), ivData.ImageData)
 }
 
+func TestImageViewData_ImageDataFieldDoesNotPad(t *testing.T) {
+	ivData := mockImageViewData()
+	ivData.LengthImageData = "0000100"
+	ivData.ImageData = []byte{0x41, 0x42, 0x43}
+	require.Equal(t, "ABC", ivData.ImageDataField())
+
+	ivData.LengthImageData = "0000001"
+	require.Equal(t, "A", ivData.ImageDataField())
+}
+
 // testIVDataString validates that a known parsed ImageViewData can return to a string of the same value
 func testIVDataString(t testing.TB) {
 	var line = "5212104288220180915  1                                                              0                00000    0000001 "

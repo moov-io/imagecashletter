@@ -30,10 +30,23 @@ func TestValidSize(t *testing.T) {
 		require.Equal(t, "", c.stringField("c", 1e9))
 	})
 
+	t.Run("field width", func(t *testing.T) {
+		require.True(t, validFieldLength(1, maxImageReferenceKeyLength))
+		require.True(t, validFieldLength(maxImageReferenceKeyLength, maxImageReferenceKeyLength))
+		require.False(t, validFieldLength(maxImageReferenceKeyLength+1, maxImageReferenceKeyLength))
+		require.True(t, validFieldLength(maxDigitalSignatureLength, maxDigitalSignatureLength))
+		require.False(t, validFieldLength(maxDigitalSignatureLength+1, maxDigitalSignatureLength))
+		require.False(t, validFieldLength(0, maxImageReferenceKeyLength))
+	})
+
 	t.Run("don't grow", func(t *testing.T) {
 		cdAddendumB := &CheckDetailAddendumB{}
 		cdAddendumB.LengthImageReferenceKey = fmt.Sprintf("%0.0f", 1e9)
 		require.Equal(t, "0               1000                        ", cdAddendumB.String())
+
+		// 1e7 is below maxBufferGrowth but above the 4-digit image reference key field.
+		cdAddendumB.LengthImageReferenceKey = "10000000"
+		require.Less(t, len(cdAddendumB.String()), 128)
 
 		ivData := &ImageViewData{}
 		ivData.LengthImageReferenceKey = fmt.Sprintf("%0.0f", 1e9)
@@ -41,6 +54,12 @@ func TestValidSize(t *testing.T) {
 		ivData.LengthImageData = fmt.Sprintf("%0.0f", 1e9)
 		expected := "00000000000010101                                                                 0                1000100001000000"
 		require.Equal(t, expected, ivData.String())
+
+		ivData.LengthImageReferenceKey = "10000000"
+		ivData.LengthDigitalSignature = "10000000"
+		ivData.LengthImageData = "10000000"
+		ivData.ImageData = []byte{0x01}
+		require.Less(t, len(ivData.String()), 1024)
 
 		rdAddendumC := &ReturnDetailAddendumC{}
 		rdAddendumC.LengthImageReferenceKey = fmt.Sprintf("%0.0f", 1e9)

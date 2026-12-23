@@ -6,6 +6,7 @@ package imagecashletter
 
 import (
 	"bytes"
+	"encoding/binary"
 	"os"
 	"path/filepath"
 	"strings"
@@ -262,6 +263,26 @@ func TestICLWrite_VariableLengthOption(t *testing.T) {
 	w := NewWriter(b, WriteVariableLineLengthOption())
 	require.NoError(t, w.Write(&file))
 	require.Equal(t, fileBytes, b.Bytes())
+}
+
+func TestWriteLine_VariableLengthPrefixMatchesBytes(t *testing.T) {
+	iv := NewImageViewData()
+	iv.EceInstitutionRoutingNumber = "121042882"
+	iv.LengthImageReferenceKey = "0000"
+	iv.LengthDigitalSignature = "0"
+	iv.LengthImageData = "0000001"
+	// Bytes after the declared image length used to be written while the 4-byte
+	// prefix still counted record.String(), so a reader treated them as the next record.
+	iv.ImageData = []byte{0x20, 0x00, 0x00, 0x00, 0x50, 0xF2, 0xF5}
+
+	var buf bytes.Buffer
+	w := NewWriter(&buf, WriteVariableLineLengthOption(), WriteEbcdicEncodingOption())
+	require.NoError(t, w.writeLine(&iv))
+	w.Flush()
+
+	out := buf.Bytes()
+	require.Greater(t, len(out), 4)
+	require.Equal(t, uint32(len(out)-4), binary.BigEndian.Uint32(out[:4]))
 }
 
 func TestICLWrite_EbcdicEncodingOption(t *testing.T) {
