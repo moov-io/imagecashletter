@@ -116,3 +116,21 @@ func (c *converters) stringField(s string, max uint) string {
 	}
 	return s
 }
+
+// formatLengthField renders a declared X9 length into a fixed-width digit field.
+// Out-of-range n writes 0. Digit fields always use numericField so values like "+1"
+// or " 1" cannot zero-pad into a string Atoi will not parse. Space-padded fields
+// keep the original pad when the raw string already fits (NB signature "0    ");
+// a wider string is rewritten with numericField so the count is not truncated.
+func (c *converters) formatLengthField(raw string, n, max int, width uint, spacePad bool) string {
+	if n > max || n < 0 {
+		return c.numericField(0, width)
+	}
+	if spacePad {
+		if uint(len(raw)) > width {
+			return c.numericField(n, width)
+		}
+		return c.alphaField(raw, width)
+	}
+	return c.numericField(n, width)
+}

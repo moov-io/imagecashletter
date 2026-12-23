@@ -124,7 +124,7 @@ func (rdAddendumC *ReturnDetailAddendumC) String() string {
 	buf.WriteString(rdAddendumC.ImageReferenceKeyIndicatorField())
 	buf.WriteString(rdAddendumC.MicrofilmArchiveSequenceNumberField())
 	buf.WriteString(rdAddendumC.LengthImageReferenceKeyField())
-	if size := rdAddendumC.parseNumField(rdAddendumC.LengthImageReferenceKey); validSizeInt(size) {
+	if size := rdAddendumC.parseNumField(rdAddendumC.LengthImageReferenceKey); validFieldLength(size, maxImageReferenceKeyLength) {
 		buf.Grow(size)
 	}
 	buf.WriteString(rdAddendumC.ImageReferenceKeyField())
@@ -189,13 +189,14 @@ func (rdAddendumC *ReturnDetailAddendumC) MicrofilmArchiveSequenceNumberField() 
 
 // LengthImageReferenceKeyField gets the LengthImageReferenceKey field
 func (rdAddendumC *ReturnDetailAddendumC) LengthImageReferenceKeyField() string {
-	return rdAddendumC.stringField(rdAddendumC.LengthImageReferenceKey, 4)
+	n := rdAddendumC.parseNumField(rdAddendumC.LengthImageReferenceKey)
+	return rdAddendumC.formatLengthField(rdAddendumC.LengthImageReferenceKey, n, maxImageReferenceKeyLength, 4, false)
 }
 
 // ImageReferenceKeyField gets the ImageReferenceKey field
 func (rdAddendumC *ReturnDetailAddendumC) ImageReferenceKeyField() string {
 	max := rdAddendumC.parseNumField(rdAddendumC.LengthImageReferenceKey)
-	if !validSizeInt(max) {
+	if !validFieldLength(max, maxImageReferenceKeyLength) {
 		return ""
 	}
 	return rdAddendumC.alphaField(rdAddendumC.ImageReferenceKey, uint(max))

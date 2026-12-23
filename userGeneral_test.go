@@ -44,6 +44,19 @@ func TestMockUserGeneral(t *testing.T) {
 	require.Equal(t, "This is a payment for your information", ug.UserData)
 }
 
+func TestUserGeneral_ExtraWidthLengthField(t *testing.T) {
+	ug := mockUserGeneral()
+	ug.LengthUserData = "00000010"
+	ug.UserData = "0123456789"
+	require.Equal(t, "0000010", ug.LengthUserDataField())
+	require.Equal(t, "0123456789", ug.UserDataField())
+
+	parsed := NewUserGeneral()
+	parsed.Parse(ug.String())
+	require.Equal(t, "0000010", parsed.LengthUserData)
+	require.Equal(t, "0123456789", parsed.UserData)
+}
+
 // TestUGString validation
 func TestUGString(t *testing.T) {
 	line := "683230918276ZZ1                 0001  0000038This is a payment for your information"

@@ -56,12 +56,36 @@ func WriteEbcdicEncodingOption() WriterOption {
 }
 
 func (w *Writer) writeLine(record FileRecord) error {
-	line := record.String()
-	lineLength := len(line)
+	// Build the exact bytes of the record first: the variable length prefix must count what is
+	// written, which differs from record.String() for EBCDIC output (one byte per rune, and the
+	// image payload of an ImageViewData record).
+	var line string
+	var image []byte
+	if w.EbcdicEncoding {
+		if ivData, ok := record.(*ImageViewData); ok {
+			// need to encode everything other than binary image into EBCDIC
+			encoded, err := encoding.EBCDIC.NewEncoder().String(ivData.toString(false))
+			if err != nil {
+				return err
+			}
+			line, image = encoded, ivData.imageDataBytes()
+		} else {
+			// no binary data in record, encode entire line
+			encoded, err := encoding.EBCDIC.NewEncoder().String(record.String())
+			if err != nil {
+				return err
+			}
+			line = encoded
+		}
+	} else {
+		// ASCII encoding by default
+		line = record.String()
+	}
 
 	if w.VariableLineLength {
 		ctrl := make([]byte, 4)
 
+		lineLength := len(line) + len(image)
 		if lineLength < 0 || !validSizeInt(lineLength) {
 			return errors.New("writeLine: variable line length can't be negative or overflow")
 		}
@@ -71,34 +95,11 @@ func (w *Writer) writeLine(record FileRecord) error {
 		}
 	}
 
-	if w.EbcdicEncoding {
-		if ivData, ok := record.(*ImageViewData); ok {
-			// need to encode everything other than binary image into EBCDIC
-			encoded, err := encoding.EBCDIC.NewEncoder().String(ivData.toString(false))
-			if err != nil {
-				return err
-			}
-			if _, err := w.w.WriteString(encoded); err != nil {
-				return err
-			}
-			if _, err := w.w.Write(ivData.ImageData); err != nil {
-				return err
-			}
-		} else {
-			// no binary data in record, encode entire line
-			encoded, err := encoding.EBCDIC.NewEncoder().String(line)
-			if err != nil {
-				return err
-			}
-			if _, err := w.w.WriteString(encoded); err != nil {
-				return err
-			}
-		}
-	} else {
-		// ASCII encoding by default
-		if _, err := w.w.WriteString(line); err != nil {
-			return err
-		}
+	if _, err := w.w.WriteString(line); err != nil {
+		return err
+	}
+	if _, err := w.w.Write(image); err != nil {
+		return err
 	}
 
 	if !w.VariableLineLength {
