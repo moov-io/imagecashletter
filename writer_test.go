@@ -284,6 +284,8 @@ func TestWriteLine_VariableLengthPrefixMatchesBytes(t *testing.T) {
 	out := buf.Bytes()
 	require.Greater(t, len(out), 4)
 	require.Equal(t, uint32(len(out)-4), binary.BigEndian.Uint32(out[:4]))
+	require.Equal(t, "0000001", iv.LengthImageDataField())
+	require.Equal(t, 1, len(iv.imageDataBytes()))
 }
 
 func TestICLWrite_EbcdicEncodingOption(t *testing.T) {

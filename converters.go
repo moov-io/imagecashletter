@@ -116,3 +116,20 @@ func (c *converters) stringField(s string, max uint) string {
 	}
 	return s
 }
+
+// formatLengthField renders a declared X9 length into a fixed-width digit field.
+// Out-of-range n writes 0. A raw string wider than width would truncate the count
+// (stringField/alphaField keep the left width bytes), so rewrite with numericField.
+// When the raw string already fits, keep the original pad (NB signature length "0    ").
+func (c *converters) formatLengthField(raw string, n, max int, width uint, spacePad bool) string {
+	if n > max || n < 0 {
+		return c.numericField(0, width)
+	}
+	if uint(len(raw)) > width {
+		return c.numericField(n, width)
+	}
+	if spacePad {
+		return c.alphaField(raw, width)
+	}
+	return c.stringField(raw, width)
+}

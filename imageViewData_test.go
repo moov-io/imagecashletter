@@ -77,6 +77,42 @@ func TestImageViewData_ImageDataFieldDoesNotPad(t *testing.T) {
 	require.Equal(t, "0000001", ivData.LengthImageDataField())
 }
 
+func TestImageViewData_ExtraWidthLengthFields(t *testing.T) {
+	ivData := mockImageViewData()
+	ivData.LengthImageReferenceKey = "00001"
+	ivData.ImageReferenceKey = "Z"
+	require.Equal(t, "0001", ivData.LengthImageReferenceKeyField())
+	require.Equal(t, "Z", ivData.ImageReferenceKeyField())
+
+	parsed := NewImageViewData()
+	require.NoError(t, parsed.Parse(ivData.String()))
+	require.Equal(t, "0001", parsed.LengthImageReferenceKey)
+	require.Equal(t, "Z", parsed.ImageReferenceKey)
+
+	ivData = mockImageViewData()
+	ivData.LengthDigitalSignature = "000010"
+	ivData.DigitalSignature = []byte("0123456789")
+	require.Equal(t, "00010", ivData.LengthDigitalSignatureField())
+	require.Equal(t, "0123456789", ivData.DigitalSignatureField())
+
+	parsed = NewImageViewData()
+	require.NoError(t, parsed.Parse(ivData.String()))
+	require.Equal(t, "00010", parsed.LengthDigitalSignature)
+	require.Equal(t, []byte("0123456789"), parsed.DigitalSignature)
+
+	// Golden NB files pad the 5-byte signature length with spaces.
+	ivData = mockImageViewData()
+	require.Equal(t, "0    ", ivData.LengthDigitalSignatureField())
+}
+
+func TestImageViewData_ImageDataCappedAtFieldWidth(t *testing.T) {
+	ivData := mockImageViewData()
+	ivData.LengthImageData = "10000000"
+	ivData.ImageData = make([]byte, maxImageDataLength+1)
+	require.Equal(t, maxImageDataLength, len(ivData.imageDataBytes()))
+	require.Equal(t, "9999999", ivData.LengthImageDataField())
+}
+
 // testIVDataString validates that a known parsed ImageViewData can return to a string of the same value
 func testIVDataString(t testing.TB) {
 	var line = "5212104288220180915  1                                                              0                00000    0000001 "

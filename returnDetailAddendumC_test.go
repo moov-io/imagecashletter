@@ -71,6 +71,19 @@ func TestParseReturnDetailAddendumC(t *testing.T) {
 	require.Equal(t, "     ", record.reservedField())
 }
 
+func TestReturnDetailAddendumC_ExtraWidthLengthField(t *testing.T) {
+	rdAddendumC := mockReturnDetailAddendumC()
+	rdAddendumC.LengthImageReferenceKey = "00001"
+	rdAddendumC.ImageReferenceKey = "Z"
+	require.Equal(t, "0001", rdAddendumC.LengthImageReferenceKeyField())
+	require.Equal(t, "Z", rdAddendumC.ImageReferenceKeyField())
+
+	parsed := NewReturnDetailAddendumC()
+	parsed.Parse(rdAddendumC.String())
+	require.Equal(t, "0001", parsed.LengthImageReferenceKey)
+	require.Equal(t, "Z", parsed.ImageReferenceKey)
+}
+
 // testRDAddendumCString validates that a known parsed ReturnDetailAddendumC can return to a string of the same value
 func testRDAddendumCString(t testing.TB) {
 	var line = "3411A             00340                                 RD Addendum C           "

@@ -37,6 +37,18 @@ func TestValidSize(t *testing.T) {
 		require.True(t, validFieldLength(maxDigitalSignatureLength, maxDigitalSignatureLength))
 		require.False(t, validFieldLength(maxDigitalSignatureLength+1, maxDigitalSignatureLength))
 		require.False(t, validFieldLength(0, maxImageReferenceKeyLength))
+		require.True(t, validFieldLength(maxImageDataLength, maxImageDataLength))
+		require.False(t, validFieldLength(maxImageDataLength+1, maxImageDataLength))
+	})
+
+	t.Run("formatLengthField", func(t *testing.T) {
+		c := &converters{}
+		require.Equal(t, "0001", c.formatLengthField("00001", 1, maxImageReferenceKeyLength, 4, false))
+		require.Equal(t, "0001", c.formatLengthField("1", 1, maxImageReferenceKeyLength, 4, false))
+		require.Equal(t, "0000", c.formatLengthField("10000000", 10000000, maxImageReferenceKeyLength, 4, false))
+		require.Equal(t, "00010", c.formatLengthField("000010", 10, maxDigitalSignatureLength, 5, true))
+		require.Equal(t, "0    ", c.formatLengthField("0    ", 0, maxDigitalSignatureLength, 5, true))
+		require.Equal(t, "00000", c.formatLengthField("-1", -1, maxDigitalSignatureLength, 5, true))
 	})
 
 	t.Run("don't grow", func(t *testing.T) {

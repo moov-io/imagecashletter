@@ -351,7 +351,7 @@ func (ivData *ImageViewData) toString(inclImage bool) string {
 	if inclImage {
 		image := ivData.imageDataBytes()
 		buf.Grow(len(image))
-		buf.WriteString(string(image))
+		buf.Write(image)
 	}
 	return buf.String()
 }
@@ -474,10 +474,7 @@ func (ivData *ImageViewData) ClippingCoordinateV2Field() string {
 // LengthImageReferenceKeyField gets the LengthImageReferenceKey field
 func (ivData *ImageViewData) LengthImageReferenceKeyField() string {
 	n := ivData.parseNumField(ivData.LengthImageReferenceKey)
-	if n > maxImageReferenceKeyLength || n < 0 {
-		return ivData.numericField(0, 4)
-	}
-	return ivData.stringField(ivData.LengthImageReferenceKey, 4)
+	return ivData.formatLengthField(ivData.LengthImageReferenceKey, n, maxImageReferenceKeyLength, 4, false)
 }
 
 // ImageReferenceKeyField gets the ImageReferenceKey field
@@ -492,10 +489,7 @@ func (ivData *ImageViewData) ImageReferenceKeyField() string {
 // LengthDigitalSignatureField gets the LengthDigitalSignature field
 func (ivData *ImageViewData) LengthDigitalSignatureField() string {
 	n := ivData.parseNumField(ivData.LengthDigitalSignature)
-	if n > maxDigitalSignatureLength || n < 0 {
-		return ivData.numericField(0, 5)
-	}
-	return ivData.alphaField(ivData.LengthDigitalSignature, 5)
+	return ivData.formatLengthField(ivData.LengthDigitalSignature, n, maxDigitalSignatureLength, 5, true)
 }
 
 // DigitalSignatureField gets the DigitalSignature field []byte to string
@@ -515,23 +509,33 @@ func (ivData *ImageViewData) LengthImageDataField() string {
 }
 
 // imageDataBytes is the image payload String() and the writer emit. It never grows past
-// the actual image (or the decoded base64 payload). A larger declared LengthImageData is
-// input and must not size the output.
+// the actual image (or the decoded base64 payload), and never past the 7-digit X9 max
+// so LengthImageDataField cannot wrap. A larger declared LengthImageData is input and
+// must not size the output.
 func (ivData *ImageViewData) imageDataBytes() []byte {
+	var out []byte
 	if decoded, err := ivData.DecodeImageData(); len(decoded) > 0 && err == nil {
-		return decoded
+		out = decoded
+	} else {
+		max := ivData.parseNumField(ivData.LengthImageData)
+		if !validSizeInt(max) {
+			return nil
+		}
+		if max > maxImageDataLength {
+			max = maxImageDataLength
+		}
+		if max > len(ivData.ImageData) {
+			max = len(ivData.ImageData)
+		}
+		if max == 0 {
+			return nil
+		}
+		out = ivData.ImageData[:max]
 	}
-	max := ivData.parseNumField(ivData.LengthImageData)
-	if !validSizeInt(max) {
-		return nil
+	if len(out) > maxImageDataLength {
+		return out[:maxImageDataLength]
 	}
-	if max > len(ivData.ImageData) {
-		max = len(ivData.ImageData)
-	}
-	if max == 0 {
-		return nil
-	}
-	return ivData.ImageData[:max]
+	return out
 }
 
 // ImageDataField gets the ImageData field []byte to string
