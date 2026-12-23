@@ -37,12 +37,13 @@ func validSizeInt(n int) bool {
 }
 
 // Largest lengths the X9 length fields can express: Length of Image Reference Key (4 digits,
-// records 27, 34 and 52), Length of Digital Signature (5 digits, record 52), and Length of
-// Image Data (7 digits, record 52).
+// records 27, 34 and 52), Length of Digital Signature (5 digits, record 52), Length of
+// Image Data (7 digits, record 52), and Length of User Data (7 digits, record 68).
 const (
 	maxImageReferenceKeyLength = 9999
 	maxDigitalSignatureLength  = 99999
 	maxImageDataLength         = 9999999
+	maxUserDataLength          = 9999999
 )
 
 // validFieldLength reports whether a declared length n is usable for a field whose length

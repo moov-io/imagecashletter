@@ -45,6 +45,9 @@ func TestValidSize(t *testing.T) {
 		c := &converters{}
 		require.Equal(t, "0001", c.formatLengthField("00001", 1, maxImageReferenceKeyLength, 4, false))
 		require.Equal(t, "0001", c.formatLengthField("1", 1, maxImageReferenceKeyLength, 4, false))
+		require.Equal(t, "0001", c.formatLengthField("+1", 1, maxImageReferenceKeyLength, 4, false))
+		require.Equal(t, "0001", c.formatLengthField(" 1", 1, maxImageReferenceKeyLength, 4, false))
+		require.Equal(t, "0001", c.formatLengthField("\t1", 1, maxImageReferenceKeyLength, 4, false))
 		require.Equal(t, "0000", c.formatLengthField("10000000", 10000000, maxImageReferenceKeyLength, 4, false))
 		require.Equal(t, "00010", c.formatLengthField("000010", 10, maxDigitalSignatureLength, 5, true))
 		require.Equal(t, "0    ", c.formatLengthField("0    ", 0, maxDigitalSignatureLength, 5, true))
@@ -80,7 +83,7 @@ func TestValidSize(t *testing.T) {
 
 		ug := &UserGeneral{}
 		ug.LengthUserData = fmt.Sprintf("%0.0f", 1e9)
-		expected = "0                                   1000000"
+		expected = "0                                   0000000"
 		require.Equal(t, expected, ug.String())
 	})
 

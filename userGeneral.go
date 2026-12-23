@@ -144,7 +144,7 @@ func (ug *UserGeneral) String() string {
 	buf.WriteString(ug.UserRecordFormatTypeField())
 	buf.WriteString(ug.FormatTypeVersionLevelField())
 	buf.WriteString(ug.LengthUserDataField())
-	if size := ug.parseNumField(ug.LengthUserData); validSizeInt(size) {
+	if size := ug.parseNumField(ug.LengthUserData); validFieldLength(size, maxUserDataLength) {
 		buf.Grow(size)
 	}
 	buf.WriteString(ug.UserDataField())
@@ -264,13 +264,14 @@ func (ug *UserGeneral) FormatTypeVersionLevelField() string {
 
 // LengthUserDataField gets the LengthUserData field
 func (ug *UserGeneral) LengthUserDataField() string {
-	return ug.alphaField(ug.LengthUserData, 7)
+	n := ug.parseNumField(ug.LengthUserData)
+	return ug.formatLengthField(ug.LengthUserData, n, maxUserDataLength, 7, false)
 }
 
 // UserDataField gets the UserData field
 func (ug *UserGeneral) UserDataField() string {
 	max := ug.parseNumField(ug.LengthUserData)
-	if !validSizeInt(max) {
+	if !validFieldLength(max, maxUserDataLength) {
 		return ""
 	}
 	return ug.alphaField(ug.UserData, uint(max))
