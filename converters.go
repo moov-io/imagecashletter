@@ -30,8 +30,12 @@ func (c *converters) stringToBytesField(r string) (b []byte) {
 
 }
 
-// formatYYYYMMDDDate takes a time.Time and returns a string of YYYYMMDD
+// formatYYYYMMDDDate takes a time.Time and returns a string of YYYYMMDD. A date which isn't set is
+// returned as blanks, because conditional fields that are not used shall be filled with blanks.
 func (c *converters) formatYYYYMMDDDate(t time.Time) string {
+	if t.IsZero() {
+		return c.alphaField("", 8)
+	}
 	return t.Format("20060102")
 }
 
