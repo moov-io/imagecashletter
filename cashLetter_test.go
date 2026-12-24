@@ -2,6 +2,7 @@ package imagecashletter
 
 import (
 	"testing"
+	"time"
 
 	"github.com/stretchr/testify/require"
 )
@@ -193,4 +194,25 @@ func TestCashLetter_returnSequenceNumbers(t *testing.T) {
 	for i, rd := range cl.Bundles[0].Returns {
 		require.Equal(t, want[i], rd.EceInstitutionItemSequenceNumber, "return %d", i)
 	}
+}
+
+// TestCashLetterCreate_SettlementDate verifies that Create keeps a SettlementDate that is already set
+// and uses the current date when there is none.
+func TestCashLetterCreate_SettlementDate(t *testing.T) {
+	cl := NewCashLetter(mockCashLetterHeader())
+	cl.AddBundle(mockBundleChecks(t))
+
+	settlementDate := time.Date(2018, time.September, 6, 0, 0, 0, 0, time.UTC)
+	cl.GetControl().SettlementDate = settlementDate
+	require.NoError(t, cl.Create())
+	require.Equal(t, settlementDate, cl.GetControl().SettlementDate, "should not have overwritten settlement date")
+	require.Equal(t, 1, cl.GetControl().CashLetterBundleCount)
+
+	cl.GetControl().SettlementDate = time.Time{}
+	require.NoError(t, cl.Create())
+	require.WithinDuration(t, time.Now(), cl.GetControl().SettlementDate, time.Minute, "should have populated empty settlement date")
+
+	cl.SetControl(nil)
+	require.NoError(t, cl.Create())
+	require.WithinDuration(t, time.Now(), cl.GetControl().SettlementDate, time.Minute, "should have populated missing control")
 }
