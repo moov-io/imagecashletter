@@ -275,6 +275,10 @@ func (cl *CashLetter) build() error {
 	} else {
 		clc.ECEInstitutionName = cl.GetHeader().ECEInstitutionRoutingNumber
 	}
+	// NewCashLetterControl sets the current date, which stays when there is no date to keep
+	if cl.CashLetterControl != nil && !cl.CashLetterControl.SettlementDate.IsZero() {
+		clc.SettlementDate = cl.CashLetterControl.SettlementDate
+	}
 	clc.CreditTotalIndicator = creditIndicator
 	cl.CashLetterControl = clc
 	return nil

@@ -7,6 +7,7 @@ package imagecashletter
 import (
 	"bytes"
 	"encoding/binary"
+	"encoding/json"
 	"os"
 	"path/filepath"
 	"testing"
@@ -112,6 +113,28 @@ func TestFile_FileFromJSON(t *testing.T) {
 	f, err = FileFromJSON([]byte(`{invalid-json`))
 	require.Nil(t, f)
 	require.Error(t, err)
+}
+
+// TestFileFromJSON_BundleControlUserField verifies that building the BundleControl keeps its UserField
+// and still computes the counts.
+func TestFileFromJSON_BundleControlUserField(t *testing.T) {
+	bs, err := os.ReadFile(filepath.Join("test", "testdata", "icl-valid.json"))
+	require.NoError(t, err)
+	file, err := FileFromJSON(bs)
+	require.NoError(t, err)
+
+	bc := file.CashLetters[0].Bundles[0].BundleControl
+	want := *bc
+	want.UserField = "BATCH 42"
+
+	bc.UserField = "BATCH 42"
+	bc.BundleItemsCount = 99
+	bs, err = json.Marshal(file)
+	require.NoError(t, err)
+
+	file, err = FileFromJSON(bs)
+	require.NoError(t, err)
+	require.Equal(t, want, *file.CashLetters[0].Bundles[0].BundleControl)
 }
 
 func TestFileFromJSONWithOpts(t *testing.T) {

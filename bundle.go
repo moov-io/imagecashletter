@@ -178,6 +178,9 @@ func (b *Bundle) build() error {
 	bc.BundleTotalAmount = bundleTotalAmount
 	bc.MICRValidTotalAmount = micrValidTotalAmount
 	bc.BundleImagesCount = bundleImagesCount
+	if b.BundleControl != nil {
+		bc.UserField = b.BundleControl.UserField
+	}
 	bc.CreditTotalIndicator = creditIndicator
 	b.BundleControl = bc
 	return nil
