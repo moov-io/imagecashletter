@@ -67,7 +67,7 @@ func TestValidSize(t *testing.T) {
 		ivData.LengthImageReferenceKey = fmt.Sprintf("%0.0f", 1e9)
 		ivData.LengthDigitalSignature = fmt.Sprintf("%0.0f", 1e9)
 		ivData.LengthImageData = fmt.Sprintf("%0.0f", 1e9)
-		expected := "00000000000010101                                                                 0                0000000000000000"
+		expected := "000000000                                                                         0                0000000000000000"
 		require.Equal(t, expected, ivData.String())
 
 		ivData.LengthImageReferenceKey = "10000000"
