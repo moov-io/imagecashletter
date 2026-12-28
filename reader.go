@@ -302,6 +302,11 @@ func (r *Reader) Read() (File, error) {
 		return r.File, r.error(err)
 	}
 
+	if r.cashLetterHasRecords() {
+		// The last cash letter has no control, so its records were not added to the File
+		r.recordName = "CashLetterControl"
+		return r.File, r.error(&FileError{Msg: msgFileCashLetterOpen})
+	}
 	if (FileHeader{}) == r.File.Header {
 		// There must be at least one File Header
 		r.recordName = "FileHeader"
@@ -420,6 +425,10 @@ func (r *Reader) parseLine() error { //nolint:gocyclo
 		if header == nil {
 			return errors.New("missing CashLetterHeader")
 		}
+		if r.insideBundle() {
+			r.recordName = "CashLetterControl"
+			return r.error(&FileError{Msg: msgFileBundleOpen})
+		}
 		if err := r.parseCashLetterControl(); err != nil {
 			return err
 		}
@@ -513,6 +522,9 @@ func (r *Reader) parseBundleHeader() error {
 			return r.error(err)
 		}
 	}
+	if r.currentCashLetter.CashLetterHeader == nil {
+		return r.error(&FileError{Msg: msgFileBundleCashLetter})
+	}
 	// Passing BundleHeader into NewBundle creates a Bundle
 	bundle := NewBundle(bh)
 	r.addCurrentBundle(bundle)
@@ -520,10 +532,23 @@ func (r *Reader) parseBundleHeader() error {
 
 }
 
+// insideBundle reports whether a BundleHeader was read and its BundleControl was not
+func (r *Reader) insideBundle() bool {
+	bundle := r.currentCashLetter.currentBundle
+	return bundle != nil && bundle.BundleHeader != nil
+}
+
+// cashLetterHasRecords reports whether the current cash letter has any record after its CashLetterHeader
+func (r *Reader) cashLetterHasRecords() bool {
+	cl := r.currentCashLetter
+	return r.insideBundle() || len(cl.Bundles) > 0 || len(cl.Credits) > 0 ||
+		len(cl.CreditItems) > 0 || len(cl.RoutingNumberSummary) > 0
+}
+
 // parseCheckDetail takes the input record string and parses the CheckDetail values
 func (r *Reader) parseCheckDetail() error {
 	r.recordName = "CheckDetail"
-	if r.currentCashLetter.currentBundle == nil {
+	if !r.insideBundle() {
 		return r.error(&FileError{Msg: msgFileBundleOutside})
 	}
 	lineOut, err := r.decodeLine(r.line)
@@ -539,9 +564,7 @@ func (r *Reader) parseCheckDetail() error {
 		}
 	}
 	// Add CheckDetail
-	if r.currentCashLetter.currentBundle.BundleHeader != nil {
-		r.currentCashLetter.currentBundle.AddCheckDetail(cd)
-	}
+	r.currentCashLetter.currentBundle.AddCheckDetail(cd)
 	return nil
 }
 
@@ -644,7 +667,7 @@ func (r *Reader) parseCheckDetailAddendumC() error {
 // parseReturnDetail takes the input record string and parses the ReturnDetail values
 func (r *Reader) parseReturnDetail() error {
 	r.recordName = "ReturnDetail"
-	if r.currentCashLetter.currentBundle == nil {
+	if !r.insideBundle() {
 		return r.error(&FileError{Msg: msgFileBundleOutside})
 	}
 	lineOut, err := r.decodeLine(r.line)
@@ -658,9 +681,7 @@ func (r *Reader) parseReturnDetail() error {
 			return r.error(err)
 		}
 	}
-	if r.currentCashLetter.currentBundle.BundleHeader != nil {
-		r.currentCashLetter.currentBundle.AddReturnDetail(rd)
-	}
+	r.currentCashLetter.currentBundle.AddReturnDetail(rd)
 	return nil
 }
 
