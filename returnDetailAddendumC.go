@@ -7,6 +7,7 @@ package imagecashletter
 import (
 	"encoding/json"
 	"fmt"
+	"strconv"
 	"strings"
 	"unicode/utf8"
 )
@@ -82,8 +83,11 @@ func (rdAddendumC *ReturnDetailAddendumC) Parse(record string) {
 	// 19-22
 	rdAddendumC.LengthImageReferenceKey = rdAddendumC.parseStringField(record[18:22])
 
-	imageRefKeyLength := rdAddendumC.parseNumField(rdAddendumC.LengthImageReferenceKey)
-	if imageRefKeyLength <= 0 || utf8.RuneCountInString(record) < 46+imageRefKeyLength {
+	imageRefKeyLength, err := strconv.Atoi(rdAddendumC.LengthImageReferenceKey)
+	if err != nil || imageRefKeyLength < 0 {
+		return // the position of the next fields is not known
+	}
+	if utf8.RuneCountInString(record) < 46+imageRefKeyLength {
 		return // line too short
 	}
 
