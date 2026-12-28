@@ -168,3 +168,22 @@ func TestFileCreateSkipAllLenient(t *testing.T) {
 	// Also Validate is lenient
 	require.NoError(t, f.Validate())
 }
+
+// TestFileCreate_CreditItemAmounts validates that the totals include Credit Item amounts when
+// CreditTotalIndicator says that they do.
+func TestFileCreate_CreditItemAmounts(t *testing.T) {
+	cl := NewCashLetter(mockCashLetterHeader())
+	cl.AddBundle(mockBundleChecks(t)) // one check of 100000
+	ci := mockCreditItem()
+	ci.ItemAmount = 250000
+	cl.AddCreditItem(ci)
+	require.NoError(t, cl.Create())
+	require.Equal(t, 1, cl.GetControl().CreditTotalIndicator)
+	require.Equal(t, 350000, cl.GetControl().CashLetterTotalAmount)
+
+	file := NewFile().SetHeader(mockFileHeader())
+	file.AddCashLetter(cl)
+	require.NoError(t, file.Create())
+	require.Equal(t, 1, file.Control.CreditTotalIndicator)
+	require.Equal(t, 350000, file.Control.FileTotalAmount)
+}

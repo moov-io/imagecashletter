@@ -152,6 +152,9 @@ func (cl *CashLetter) build() error {
 	if len(cl.GetCreditItems()) > 0 {
 		cashLetterItemsCount = cashLetterItemsCount + len(cl.GetCreditItems())
 		creditIndicator = 1
+		for _, ci := range cl.GetCreditItems() {
+			cashLetterTotalAmount = cashLetterTotalAmount + ci.ItemAmount
+		}
 	}
 	// Bundles
 	for _, b := range cl.Bundles {

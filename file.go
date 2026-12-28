@@ -247,6 +247,9 @@ func (f *File) Create() error {
 			fileTotalRecordCount = fileTotalRecordCount + len(cl.GetCreditItems())
 			fileTotalItemCount = fileTotalItemCount + len(cl.GetCreditItems())
 			creditIndicator = 1
+			for _, ci := range cl.GetCreditItems() {
+				fileTotalAmount = fileTotalAmount + ci.ItemAmount
+			}
 		}
 
 		// Bundles
