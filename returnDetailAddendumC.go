@@ -83,7 +83,7 @@ func (rdAddendumC *ReturnDetailAddendumC) Parse(record string) {
 	rdAddendumC.LengthImageReferenceKey = rdAddendumC.parseStringField(record[18:22])
 
 	imageRefKeyLength := rdAddendumC.parseNumField(rdAddendumC.LengthImageReferenceKey)
-	if imageRefKeyLength <= 0 || utf8.RuneCountInString(record) < 46+imageRefKeyLength {
+	if imageRefKeyLength < 0 || utf8.RuneCountInString(record) < 46+imageRefKeyLength {
 		return // line too short
 	}
 

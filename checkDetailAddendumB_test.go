@@ -199,3 +199,19 @@ func TestNBSMFieldTrim(t *testing.T) {
 	rdAddendumB.AuxiliaryOnUs = "12345678901234567890"
 	require.Len(t, rdAddendumB.AuxiliaryOnUsField(), 15)
 }
+
+// TestCheckDetailAddendumB_NoImageReferenceKey validates that the fields after a zero-length image reference key are parsed
+func TestCheckDetailAddendumB_NoImageReferenceKey(t *testing.T) {
+	cdAddendumB := mockCheckDetailAddendumB()
+	cdAddendumB.LengthImageReferenceKey = "0000"
+	cdAddendumB.ImageReferenceKey = ""
+	cdAddendumB.Description = "No image key"
+	cdAddendumB.UserField = "UF"
+	line := cdAddendumB.String()
+
+	parsed := NewCheckDetailAddendumB()
+	parsed.Parse(line)
+	require.Equal(t, "No image key", parsed.Description)
+	require.Equal(t, "UF", parsed.UserField)
+	require.Equal(t, line, parsed.String())
+}

@@ -199,3 +199,19 @@ func TestRDAddendumCRuneCountInString(t *testing.T) {
 
 	require.Equal(t, "", rdAddendumC.Description)
 }
+
+// TestReturnDetailAddendumC_NoImageReferenceKey validates that the fields after a zero-length image reference key are parsed
+func TestReturnDetailAddendumC_NoImageReferenceKey(t *testing.T) {
+	rdAddendumC := mockReturnDetailAddendumC()
+	rdAddendumC.LengthImageReferenceKey = "0000"
+	rdAddendumC.ImageReferenceKey = ""
+	rdAddendumC.Description = "No image key"
+	rdAddendumC.UserField = "UF"
+	line := rdAddendumC.String()
+
+	parsed := NewReturnDetailAddendumC()
+	parsed.Parse(line)
+	require.Equal(t, "No image key", parsed.Description)
+	require.Equal(t, "UF", parsed.UserField)
+	require.Equal(t, line, parsed.String())
+}
