@@ -215,3 +215,17 @@ func TestReturnDetailAddendumC_NoImageReferenceKey(t *testing.T) {
 	require.Equal(t, "UF", parsed.UserField)
 	require.Equal(t, line, parsed.String())
 }
+
+// TestReturnDetailAddendumC_InvalidImageReferenceKeyLength validates that the fields after the image reference key are
+// not parsed when its length is not a number, because their position is not known
+func TestReturnDetailAddendumC_InvalidImageReferenceKeyLength(t *testing.T) {
+	record := mockReturnDetailAddendumC()
+	line := record.String()
+	for _, length := range []string{"    ", "XXXX", "-001"} {
+		parsed := NewReturnDetailAddendumC()
+		parsed.Parse(line[:18] + length + line[22:])
+		require.Empty(t, parsed.ImageReferenceKey)
+		require.Empty(t, parsed.Description)
+		require.Empty(t, parsed.UserField)
+	}
+}
