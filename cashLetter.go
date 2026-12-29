@@ -152,9 +152,11 @@ func (cl *CashLetter) build() error {
 	if len(cl.GetCreditItems()) > 0 {
 		cashLetterItemsCount = cashLetterItemsCount + len(cl.GetCreditItems())
 		creditIndicator = 1
-		for _, ci := range cl.GetCreditItems() {
-			cashLetterTotalAmount = cashLetterTotalAmount + ci.ItemAmount
+		creditItemsAmount, err := cl.creditItemsAmount()
+		if err != nil {
+			return err
 		}
+		cashLetterTotalAmount = cashLetterTotalAmount + creditItemsAmount
 	}
 	// Bundles
 	for _, b := range cl.Bundles {
@@ -285,6 +287,18 @@ func (cl *CashLetter) build() error {
 	clc.CreditTotalIndicator = creditIndicator
 	cl.CashLetterControl = clc
 	return nil
+}
+
+// creditItemsAmount returns the total amount of the Credit Items
+func (cl *CashLetter) creditItemsAmount() (int, error) {
+	total := 0
+	for i, ci := range cl.GetCreditItems() {
+		if ci == nil {
+			return 0, fmt.Errorf("nil CreditItem at index %d", i)
+		}
+		total = total + ci.ItemAmount
+	}
+	return total, nil
 }
 
 // Create creates a CashLetter of Bundles containing CheckDetail or ReturnDetail

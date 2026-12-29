@@ -216,3 +216,22 @@ func TestFileCreate_CreditItemsNotInTotals(t *testing.T) {
 	require.Equal(t, checks, out.Control.TotalItemCount)
 	require.Equal(t, 0, out.Control.CreditTotalIndicator)
 }
+
+// TestFileCreate_NilCreditItem validates that a nil Credit Item returns an error and does not panic
+func TestFileCreate_NilCreditItem(t *testing.T) {
+	cl := NewCashLetter(mockCashLetterHeader())
+	cl.AddBundle(mockBundleChecks(t))
+	require.NoError(t, cl.Create())
+	cl.AddCreditItem(nil)
+	require.ErrorContains(t, cl.Create(), "nil CreditItem at index 0")
+
+	cl.GetControl().CreditTotalIndicator = 1
+	file := NewFile().SetHeader(mockFileHeader())
+	file.AddCashLetter(cl)
+	require.ErrorContains(t, file.Create(), "nil CreditItem at index 0")
+
+	bs, err := json.Marshal(file)
+	require.NoError(t, err)
+	_, err = FileFromJSON(bs)
+	require.ErrorContains(t, err, "nil CreditItem at index 0")
+}

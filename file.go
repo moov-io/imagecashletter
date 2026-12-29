@@ -249,9 +249,11 @@ func (f *File) Create() error {
 			if cl.CashLetterControl == nil || cl.CashLetterControl.CreditTotalIndicator == 1 {
 				fileTotalItemCount = fileTotalItemCount + len(cl.GetCreditItems())
 				creditIndicator = 1
-				for _, ci := range cl.GetCreditItems() {
-					fileTotalAmount = fileTotalAmount + ci.ItemAmount
+				creditItemsAmount, err := cl.creditItemsAmount()
+				if err != nil {
+					return err
 				}
+				fileTotalAmount = fileTotalAmount + creditItemsAmount
 			}
 		}
 
