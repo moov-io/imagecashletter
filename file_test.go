@@ -187,3 +187,32 @@ func TestFileCreate_CreditItemAmounts(t *testing.T) {
 	require.Equal(t, 1, file.Control.CreditTotalIndicator)
 	require.Equal(t, 350000, file.Control.FileTotalAmount)
 }
+
+// TestFileCreate_CreditItemsNotInTotals validates that the file totals leave out Credit Items when
+// the cash letter's own control says they are not included. FileFromJSON keeps that control.
+func TestFileCreate_CreditItemsNotInTotals(t *testing.T) {
+	fd, err := os.Open(filepath.Join("test", "testdata", "BNK20181010121042882-A.icl"))
+	require.NoError(t, err)
+	defer fd.Close()
+	in, err := NewReader(fd, ReadVariableLineLengthOption()).Read()
+	require.NoError(t, err)
+	require.Len(t, in.CashLetters[0].CreditItems, 1)
+	require.Equal(t, 0, in.CashLetters[0].CashLetterControl.CreditTotalIndicator)
+
+	bs, err := json.Marshal(in)
+	require.NoError(t, err)
+	out, err := FileFromJSON(bs)
+	require.NoError(t, err)
+
+	checks, cashLetterAmount := 0, 0
+	for _, cl := range out.CashLetters {
+		for _, b := range cl.Bundles {
+			checks += len(b.Checks)
+		}
+		cashLetterAmount += cl.CashLetterControl.CashLetterTotalAmount
+	}
+	require.Equal(t, 400000, out.Control.FileTotalAmount)
+	require.Equal(t, cashLetterAmount, out.Control.FileTotalAmount)
+	require.Equal(t, checks, out.Control.TotalItemCount)
+	require.Equal(t, 0, out.Control.CreditTotalIndicator)
+}
