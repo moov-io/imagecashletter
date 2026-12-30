@@ -1,4 +1,18 @@
-**Note:** Starting with version v0.13.0, changelog entries are maintained in [GitHub Releases](https://github.com/moov-io/imagecashletter/releases).
+## v0.19.2 (Released 2026-12-29)
+
+BUG FIXES
+
+- Write blanks for dates that aren't set ([#567](https://github.com/moov-io/imagecashletter/pull/567)).
+- Keep caller-set values when building control records ([#568](https://github.com/moov-io/imagecashletter/pull/568)).
+- Parse the fields after a zero-length image reference key ([#569](https://github.com/moov-io/imagecashletter/pull/569)).
+
+BUILD
+
+- Update github.com/moov-io/base to v0.69.4 ([#574](https://github.com/moov-io/imagecashletter/pull/574)).
+
+## Earlier releases
+
+Releases after v0.12.0 and before v0.19.2 are listed on the [GitHub Releases](https://github.com/moov-io/imagecashletter/releases) page.
 
 ## v0.12.0 (Released 2025-04-30)
 
