@@ -14,6 +14,7 @@ import (
 	"io"
 	"os"
 	"path/filepath"
+	"slices"
 	"strconv"
 	"strings"
 	"testing"
@@ -1123,4 +1124,50 @@ func Test_DecodeEBCDIC(t *testing.T) {
 	r, n := utf8.DecodeRuneInString(decoded)
 	require.Equal(t, 3, n)
 	require.Equal(t, utf8.RuneError, r)
+}
+
+// TestReader_MissingOrMisplacedRecords validates that a bundle or an item which can't be added to the
+// File is an error, so it is never dropped without one.
+func TestReader_MissingOrMisplacedRecords(t *testing.T) {
+	file := NewFile().SetHeader(mockFileHeader())
+	cl := NewCashLetter(mockCashLetterHeader())
+	cl.AddBundle(mockBundleChecks(t))
+	require.NoError(t, cl.Create())
+	file.AddCashLetter(cl)
+	require.NoError(t, file.Create())
+
+	var buf bytes.Buffer
+	require.NoError(t, NewWriter(&buf).Write(file))
+	lines := strings.Split(strings.TrimSuffix(buf.String(), "\n"), "\n")
+
+	index := func(recordType string) int {
+		i := slices.IndexFunc(lines, func(l string) bool { return strings.HasPrefix(l, recordType) })
+		require.NotEqual(t, -1, i)
+		return i
+	}
+	without := func(recordType string) []string {
+		i := index(recordType)
+		return slices.Delete(slices.Clone(lines), i, i+1)
+	}
+
+	cases := []struct {
+		name  string
+		lines []string
+		msg   string
+	}{
+		{"check after bundle control", slices.Insert(slices.Clone(lines), index("70")+1, lines[index("25")]), msgFileBundleOutside},
+		{"no cash letter header", without("10"), msgFileBundleCashLetter},
+		{"no bundle control", without("70"), msgFileBundleOpen},
+		{"no cash letter control", without("90"), msgFileCashLetterOpen},
+		{"credit item with no cash letter control", append(slices.Clone(lines[:index("10")+1]), mockCreditItem().String(), lines[index("99")]), msgFileCashLetterOpen},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			_, err := NewReader(strings.NewReader(strings.Join(tc.lines, "\n"))).Read()
+			require.Equal(t, tc.msg, getFileError(t, err).Msg)
+		})
+	}
+
+	_, err := NewReader(strings.NewReader(strings.Join(lines, "\n"))).Read()
+	require.NoError(t, err)
 }
