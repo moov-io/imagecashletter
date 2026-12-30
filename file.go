@@ -245,8 +245,16 @@ func (f *File) Create() error {
 
 		if len(cl.GetCreditItems()) > 0 {
 			fileTotalRecordCount = fileTotalRecordCount + len(cl.GetCreditItems())
-			fileTotalItemCount = fileTotalItemCount + len(cl.GetCreditItems())
-			creditIndicator = 1
+			// Follow the cash letter's own control, so that both totals agree
+			if cl.CashLetterControl == nil || cl.CashLetterControl.CreditTotalIndicator == 1 {
+				fileTotalItemCount = fileTotalItemCount + len(cl.GetCreditItems())
+				creditIndicator = 1
+				creditItemsAmount, err := cl.creditItemsAmount()
+				if err != nil {
+					return err
+				}
+				fileTotalAmount = fileTotalAmount + creditItemsAmount
+			}
 		}
 
 		// Bundles

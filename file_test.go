@@ -168,3 +168,70 @@ func TestFileCreateSkipAllLenient(t *testing.T) {
 	// Also Validate is lenient
 	require.NoError(t, f.Validate())
 }
+
+// TestFileCreate_CreditItemAmounts validates that the totals include Credit Item amounts when
+// CreditTotalIndicator says that they do.
+func TestFileCreate_CreditItemAmounts(t *testing.T) {
+	cl := NewCashLetter(mockCashLetterHeader())
+	cl.AddBundle(mockBundleChecks(t)) // one check of 100000
+	ci := mockCreditItem()
+	ci.ItemAmount = 250000
+	cl.AddCreditItem(ci)
+	require.NoError(t, cl.Create())
+	require.Equal(t, 1, cl.GetControl().CreditTotalIndicator)
+	require.Equal(t, 350000, cl.GetControl().CashLetterTotalAmount)
+
+	file := NewFile().SetHeader(mockFileHeader())
+	file.AddCashLetter(cl)
+	require.NoError(t, file.Create())
+	require.Equal(t, 1, file.Control.CreditTotalIndicator)
+	require.Equal(t, 350000, file.Control.FileTotalAmount)
+}
+
+// TestFileCreate_CreditItemsNotInTotals validates that the file totals leave out Credit Items when
+// the cash letter's own control says they are not included. FileFromJSON keeps that control.
+func TestFileCreate_CreditItemsNotInTotals(t *testing.T) {
+	fd, err := os.Open(filepath.Join("test", "testdata", "BNK20181010121042882-A.icl"))
+	require.NoError(t, err)
+	defer fd.Close()
+	in, err := NewReader(fd, ReadVariableLineLengthOption()).Read()
+	require.NoError(t, err)
+	require.Len(t, in.CashLetters[0].CreditItems, 1)
+	require.Equal(t, 0, in.CashLetters[0].CashLetterControl.CreditTotalIndicator)
+
+	bs, err := json.Marshal(in)
+	require.NoError(t, err)
+	out, err := FileFromJSON(bs)
+	require.NoError(t, err)
+
+	checks, cashLetterAmount := 0, 0
+	for _, cl := range out.CashLetters {
+		for _, b := range cl.Bundles {
+			checks += len(b.Checks)
+		}
+		cashLetterAmount += cl.CashLetterControl.CashLetterTotalAmount
+	}
+	require.Equal(t, 400000, out.Control.FileTotalAmount)
+	require.Equal(t, cashLetterAmount, out.Control.FileTotalAmount)
+	require.Equal(t, checks, out.Control.TotalItemCount)
+	require.Equal(t, 0, out.Control.CreditTotalIndicator)
+}
+
+// TestFileCreate_NilCreditItem validates that a nil Credit Item returns an error and does not panic
+func TestFileCreate_NilCreditItem(t *testing.T) {
+	cl := NewCashLetter(mockCashLetterHeader())
+	cl.AddBundle(mockBundleChecks(t))
+	require.NoError(t, cl.Create())
+	cl.AddCreditItem(nil)
+	require.ErrorContains(t, cl.Create(), "nil CreditItem at index 0")
+
+	cl.GetControl().CreditTotalIndicator = 1
+	file := NewFile().SetHeader(mockFileHeader())
+	file.AddCashLetter(cl)
+	require.ErrorContains(t, file.Create(), "nil CreditItem at index 0")
+
+	bs, err := json.Marshal(file)
+	require.NoError(t, err)
+	_, err = FileFromJSON(bs)
+	require.ErrorContains(t, err, "nil CreditItem at index 0")
+}
