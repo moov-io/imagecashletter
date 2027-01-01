@@ -340,8 +340,12 @@ func (f *File) SetHeader(h FileHeader) *File {
 	return f
 }
 
-// AddCashLetter appends a CashLetter to the imagecashletter.File
+// AddCashLetter appends a CashLetter to the imagecashletter.File. The CashLetter uses the
+// ValidateOpts of the File unless it has its own.
 func (f *File) AddCashLetter(cashLetter CashLetter) []CashLetter {
+	if f.validateOpts != nil && cashLetter.validateOpts == nil {
+		cashLetter.SetValidation(f.validateOpts)
+	}
 	f.CashLetters = append(f.CashLetters, cashLetter)
 	return f.CashLetters
 }

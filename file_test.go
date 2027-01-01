@@ -168,3 +168,19 @@ func TestFileCreateSkipAllLenient(t *testing.T) {
 	// Also Validate is lenient
 	require.NoError(t, f.Validate())
 }
+
+// TestFile_AddCashLetter_ValidateOpts validates that an added CashLetter uses the ValidateOpts of the File
+func TestFile_AddCashLetter_ValidateOpts(t *testing.T) {
+	f := NewFile()
+	f.AddCashLetter(CashLetter{CashLetterHeader: mockCashLetterHeader()})
+	require.ErrorContains(t, f.CashLetters[0].Validate(), "CashLetterControl")
+
+	f.SetValidation(&ValidateOpts{SkipAll: true})
+	f.AddCashLetter(CashLetter{CashLetterHeader: mockCashLetterHeader()})
+	require.NoError(t, f.CashLetters[1].Validate())
+
+	own := CashLetter{CashLetterHeader: mockCashLetterHeader()}
+	own.SetValidation(&ValidateOpts{})
+	f.AddCashLetter(own)
+	require.ErrorContains(t, f.CashLetters[2].Validate(), "CashLetterControl")
+}

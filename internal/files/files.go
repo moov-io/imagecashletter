@@ -426,6 +426,20 @@ func validateFile(logger log.Logger, repo storage.ICLFileRepository) http.Handle
 	}
 }
 
+// updateFileControl recalculates the FileControl totals after the CashLetters of a file change.
+func updateFileControl(file *imagecashletter.File) error {
+	if len(file.CashLetters) > 0 {
+		return file.Create()
+	}
+	// Create returns an error for a file without CashLetters, so reset the totals here.
+	file.Control.CashLetterCount = 0
+	file.Control.TotalRecordCount = 2 // FileHeader and FileControl
+	file.Control.TotalItemCount = 0
+	file.Control.FileTotalAmount = 0
+	file.Control.CreditTotalIndicator = 0
+	return nil
+}
+
 func addCashLetterToFile(logger log.Logger, repo storage.ICLFileRepository) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		if requestID := moovhttp.GetRequestID(r); requestID != "" {
@@ -461,7 +475,12 @@ func addCashLetterToFile(logger log.Logger, repo storage.ICLFileRepository) http
 			return
 		}
 
-		file.CashLetters = append(file.CashLetters, req)
+		file.AddCashLetter(req)
+		if err := updateFileControl(file); err != nil {
+			err = logger.LogErrorf("error updating file control: %v", err).Err()
+			moovhttp.Problem(w, err)
+			return
+		}
 		if err := repo.SaveFile(file); err != nil {
 			err = logger.LogErrorf("error saving file: %v", err).Err()
 			moovhttp.Problem(w, err)
@@ -511,10 +530,19 @@ func removeCashLetterFromFile(logger log.Logger, repo storage.ICLFileRepository)
 			return
 		}
 
-		for i := 0; i < len(file.CashLetters); i++ {
-			if file.CashLetters[i].ID == cashLetterId {
-				file.CashLetters = append(file.CashLetters[:i], file.CashLetters[i+1:]...)
-				i--
+		// Build a new slice, the stored file shares its CashLetters with this copy.
+		var cashLetters []imagecashletter.CashLetter
+		for i := range file.CashLetters {
+			if file.CashLetters[i].ID != cashLetterId {
+				cashLetters = append(cashLetters, file.CashLetters[i])
+			}
+		}
+		if len(cashLetters) != len(file.CashLetters) {
+			file.CashLetters = cashLetters
+			if err := updateFileControl(file); err != nil {
+				err = logger.LogErrorf("error updating file control: %v", err).Err()
+				moovhttp.Problem(w, err)
+				return
 			}
 		}
 		if err := repo.SaveFile(file); err != nil {
