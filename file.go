@@ -346,21 +346,27 @@ func (f *File) AddCashLetter(cashLetter CashLetter) []CashLetter {
 	return f.CashLetters
 }
 
-// CashLetterIDUnique verifies multiple CashLetters in a file have a unique CashLetterID
+// CashLetterIDUnique verifies multiple CashLetters in a file have a unique CashLetterID. The ID is assigned by
+// the institution that creates the cash letter (ECEInstitutionRoutingNumber) and must be unique within a
+// CashLetterBusinessDate, so the same ID from another institution or on another date is valid.
 func (f *File) CashLetterIDUnique() error {
 	if f == nil || len(f.CashLetters) == 0 {
 		return ErrNilFile
 	}
-	cashLetterID := ""
+	seen := make(map[string]bool)
 	for _, cl := range f.CashLetters {
 		if cl.CashLetterHeader == nil {
 			continue
 		}
-		if cashLetterID == cl.CashLetterHeader.CashLetterID {
+		cashLetterID := cl.CashLetterHeader.CashLetterID
+		key := cl.CashLetterHeader.CashLetterBusinessDateField() +
+			cl.CashLetterHeader.ECEInstitutionRoutingNumberField() + cashLetterID
+		// CashLetterID is mandatory, so an empty one is rejected too
+		if cashLetterID == "" || seen[key] {
 			msg := fmt.Sprintf(msgFileCashLetterID, cashLetterID)
-			return &FileError{FieldName: "CashLetterID", Value: cl.CashLetterHeader.CashLetterID, Msg: msg}
+			return &FileError{FieldName: "CashLetterID", Value: cashLetterID, Msg: msg}
 		}
-		cashLetterID = cl.CashLetterHeader.CashLetterID
+		seen[key] = true
 	}
 	return nil
 }
