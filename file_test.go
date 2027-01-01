@@ -11,6 +11,7 @@ import (
 	"os"
 	"path/filepath"
 	"testing"
+	"time"
 
 	"github.com/stretchr/testify/require"
 )
@@ -135,6 +136,54 @@ func TestFileFromJSON_BundleControlUserField(t *testing.T) {
 	file, err = FileFromJSON(bs)
 	require.NoError(t, err)
 	require.Equal(t, want, *file.CashLetters[0].Bundles[0].BundleControl)
+}
+
+func TestFile_CashLetterIDUnique(t *testing.T) {
+	day1 := time.Date(2026, time.December, 30, 0, 0, 0, 0, time.UTC)
+	day1Later := day1.Add(15 * time.Hour)
+	day2 := day1.AddDate(0, 0, 1)
+	const bankX, bankY = "121042882", "231380104"
+
+	type cashLetter struct {
+		id           string
+		institution  string
+		businessDate time.Time
+	}
+	cases := []struct {
+		name        string
+		cashLetters []cashLetter
+		wantErr     string
+	}{
+		{"distinct", []cashLetter{{"A1", bankX, day1}, {"A2", bankX, day1}, {"A3", bankX, day1}}, ""},
+		{"adjacent duplicate", []cashLetter{{"A1", bankX, day1}, {"A1", bankX, day1}, {"A2", bankX, day1}}, "CashLetterID A1 is not unique"},
+		{"separated duplicate", []cashLetter{{"A1", bankX, day1}, {"A2", bankX, day1}, {"A1", bankX, day1}}, "CashLetterID A1 is not unique"},
+		{"same date at another time", []cashLetter{{"A1", bankX, day1}, {"A2", bankX, day1}, {"A1", bankX, day1Later}}, "CashLetterID A1 is not unique"},
+		{"adjacent on another date", []cashLetter{{"A1", bankX, day1}, {"A1", bankX, day2}}, ""},
+		{"separated on another date", []cashLetter{{"A1", bankX, day1}, {"A2", bankX, day1}, {"A1", bankX, day2}}, ""},
+		{"adjacent from another institution", []cashLetter{{"A1", bankX, day1}, {"A1", bankY, day1}}, ""},
+		{"separated from another institution", []cashLetter{{"A1", bankX, day1}, {"A2", bankX, day1}, {"A1", bankY, day1}}, ""},
+		{"empty", []cashLetter{{"", bankX, day1}}, "CashLetterID  is not unique"},
+		{"empty after another", []cashLetter{{"A1", bankX, day1}, {"", bankX, day1}}, "CashLetterID  is not unique"},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			file := NewFile().SetHeader(mockFileHeader())
+			for _, cl := range tc.cashLetters {
+				clh := mockCashLetterHeader()
+				clh.CashLetterID = cl.id
+				clh.ECEInstitutionRoutingNumber = cl.institution
+				clh.CashLetterBusinessDate = cl.businessDate
+				file.AddCashLetter(NewCashLetter(clh))
+			}
+
+			err := file.Validate()
+			if tc.wantErr == "" {
+				require.NoError(t, err)
+				return
+			}
+			require.EqualError(t, err, tc.wantErr)
+		})
+	}
 }
 
 func TestFileFromJSONWithOpts(t *testing.T) {
