@@ -80,8 +80,29 @@ func (b *Bundle) setRecordType() {
 	b.BundleControl.setRecordType()
 }
 
+// checkNilRecords returns an error if the Bundle or any of its items is nil.
+func (b *Bundle) checkNilRecords() error {
+	if b == nil {
+		return errors.New("nil Bundle")
+	}
+	for _, cd := range b.Checks {
+		if cd == nil {
+			return errors.New("nil CheckDetail")
+		}
+	}
+	for _, rd := range b.Returns {
+		if rd == nil {
+			return errors.New("nil ReturnDetail")
+		}
+	}
+	return nil
+}
+
 // Validate performs imagecashletter validations and format rule checks and returns an error if not Validated.
 func (b *Bundle) Validate() error {
+	if err := b.checkNilRecords(); err != nil {
+		return err
+	}
 	if b.validateOpts != nil && b.validateOpts.SkipAll {
 		return nil
 	}

@@ -155,6 +155,9 @@ func (cl *CashLetter) build() error {
 	}
 	// Bundles
 	for _, b := range cl.Bundles {
+		if err := b.checkNilRecords(); err != nil {
+			return err
+		}
 
 		// Set Bundle Sequence Numbers
 		if b.BundleHeader.BundleSequenceNumber != "" {
