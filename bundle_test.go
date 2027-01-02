@@ -5,6 +5,7 @@
 package imagecashletter
 
 import (
+	"fmt"
 	"testing"
 
 	"github.com/stretchr/testify/require"
@@ -349,5 +350,36 @@ func TestBundleBuild_InvalidReturnImageViews(t *testing.T) {
 			err := bundle.build()
 			require.Equal(t, tc.fieldName, getFieldError(t, err).FieldName)
 		})
+	}
+}
+
+// TestBundleValidate_NilRecords verifies that nil records are always an error
+// (even under SkipAll), also when they are part of a CashLetter or a File.
+func TestBundleValidate_NilRecords(t *testing.T) {
+	tests := []struct {
+		name     string
+		bundle   *Bundle
+		expected string
+	}{
+		{"bundle", nil, "nil Bundle"},
+		{"check", &Bundle{BundleHeader: mockBundleHeader(), Checks: []*CheckDetail{nil}}, "nil CheckDetail"},
+		{"return", &Bundle{BundleHeader: mockBundleHeader(), Returns: []*ReturnDetail{nil}}, "nil ReturnDetail"},
+	}
+	for _, tc := range tests {
+		for _, skipAll := range []bool{false, true} {
+			t.Run(fmt.Sprintf("%s skipAll=%v", tc.name, skipAll), func(t *testing.T) {
+				cashLetter := NewCashLetter(mockCashLetterHeader())
+				cashLetter.CashLetterControl = mockCashLetterControl()
+				cashLetter.AddBundle(tc.bundle)
+
+				file := NewFile().SetHeader(mockFileHeader())
+				file.AddCashLetter(cashLetter)
+				file.SetValidation(&ValidateOpts{SkipAll: skipAll})
+
+				require.EqualError(t, tc.bundle.Validate(), tc.expected)
+				require.EqualError(t, file.CashLetters[0].Create(), tc.expected)
+				require.EqualError(t, file.Create(), tc.expected)
+			})
+		}
 	}
 }

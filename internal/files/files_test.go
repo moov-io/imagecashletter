@@ -7,6 +7,7 @@ package files
 import (
 	"bytes"
 	"errors"
+	"fmt"
 	"net/http"
 	"net/http/httptest"
 	"strings"
@@ -486,13 +487,25 @@ func requireFileTotals(t *testing.T, control imagecashletter.FileControl, cashLe
 	require.Equal(t, amount, control.FileTotalAmount, "FileTotalAmount")
 }
 
-func TestFiles_addCashLetterToFile_updatesFileControl(t *testing.T) {
-	env := newTestEnvironment(t)
+// createValidFile creates a file with two cash letters, whose IDs are "first" and "second".
+func createValidFile(t *testing.T, env *testEnvironment) *imagecashletter.File {
+	t.Helper()
+
 	resp, f := env.createFile(t, "application/json", openTestFile(t, "icl-valid.json"))
 	require.Equal(t, http.StatusCreated, resp.Code, resp.Body)
 	requireFileTotals(t, f.Control, 2, 74, 8, 800000)
 
+	f.CashLetters[0].ID = "first"
+	f.CashLetters[1].ID = "second"
+	require.NoError(t, env.repo.SaveFile(f))
+	return f
+}
+
+func TestFiles_addCashLetterToFile_updatesFileControl(t *testing.T) {
+	env := newTestEnvironment(t)
+
 	t.Run("totals include the new cash letter", func(t *testing.T) {
+		f := createValidFile(t, env)
 		cashLetter := f.CashLetters[0]
 		header := *cashLetter.CashLetterHeader
 		header.CashLetterID = "A3"
@@ -508,7 +521,9 @@ func TestFiles_addCashLetterToFile_updatesFileControl(t *testing.T) {
 	})
 
 	t.Run("invalid cash letter is not added", func(t *testing.T) {
-		cashLetter := f.CashLetters[0]
+		f := createValidFile(t, env)
+		f.CashLetters[0].Bundles[0].BundleControl.BundleItemsCount = 999
+		cashLetter := f.CashLetters[1]
 		cashLetter.CashLetterControl = nil
 
 		resp, _ := env.addCashLetter(t, f.ID, cashLetter)
@@ -516,8 +531,39 @@ func TestFiles_addCashLetterToFile_updatesFileControl(t *testing.T) {
 		require.Contains(t, resp.Body.String(), "CashLetterControl record is mandatory")
 
 		contents := readFileContents(t, env, f.ID)
-		requireFileTotals(t, contents.Control, 3, 110, 12, 1200000)
+		requireFileTotals(t, contents.Control, 2, 74, 8, 800000)
+		require.Equal(t, 999, contents.CashLetters[0].Bundles[0].BundleControl.BundleItemsCount)
 	})
+}
+
+func TestFiles_addCashLetterToFile_nullRecords(t *testing.T) {
+	tests := []struct {
+		name     string
+		bundle   *imagecashletter.Bundle
+		expected string
+	}{
+		{"bundle", nil, "nil Bundle"},
+		{"check", &imagecashletter.Bundle{Checks: []*imagecashletter.CheckDetail{nil}}, "nil CheckDetail"},
+		{"return", &imagecashletter.Bundle{Returns: []*imagecashletter.ReturnDetail{nil}}, "nil ReturnDetail"},
+	}
+	for _, tc := range tests {
+		for _, skipAll := range []bool{false, true} {
+			t.Run(fmt.Sprintf("%s skipAll=%v", tc.name, skipAll), func(t *testing.T) {
+				env := newTestEnvironment(t, withValidateOpts(&imagecashletter.ValidateOpts{SkipAll: skipAll}))
+				resp, f := env.createFile(t, "application/json", openTestFile(t, "icl-valid.json"))
+				require.Equal(t, http.StatusCreated, resp.Code, resp.Body)
+				cashLetter := f.CashLetters[0]
+				cashLetter.Bundles = []*imagecashletter.Bundle{tc.bundle}
+
+				resp, _ = env.addCashLetter(t, f.ID, cashLetter)
+				require.Equal(t, http.StatusBadRequest, resp.Code, resp.Body)
+				require.Contains(t, resp.Body.String(), tc.expected)
+
+				contents := readFileContents(t, env, f.ID)
+				requireFileTotals(t, contents.Control, 2, 74, 8, 800000)
+			})
+		}
+	}
 }
 
 func TestFiles_addCashLetterToFile_skipAll(t *testing.T) {
@@ -535,13 +581,9 @@ func TestFiles_addCashLetterToFile_skipAll(t *testing.T) {
 
 func TestFiles_removeCashLetterFromFile_updatesFileControl(t *testing.T) {
 	env := newTestEnvironment(t)
-	resp, f := env.createFile(t, "application/json", openTestFile(t, "icl-valid.json"))
-	require.Equal(t, http.StatusCreated, resp.Code, resp.Body)
-	f.CashLetters[0].ID = "first"
-	f.CashLetters[1].ID = "second"
-	require.NoError(t, env.repo.SaveFile(f))
 
 	t.Run("unknown cash letter", func(t *testing.T) {
+		f := createValidFile(t, env)
 		resp := env.removeCashLetter(t, f.ID, "other")
 		require.Equal(t, http.StatusOK, resp.Code, resp.Body)
 
@@ -550,21 +592,27 @@ func TestFiles_removeCashLetterFromFile_updatesFileControl(t *testing.T) {
 	})
 
 	t.Run("file is unchanged when its totals can't be calculated", func(t *testing.T) {
-		invalidFile := *f
-		invalidFile.ID = base.ID()
-		invalidFile.Header = imagecashletter.NewFileHeader()
-		require.NoError(t, env.repo.SaveFile(&invalidFile))
+		f := createValidFile(t, env)
+		f.CashLetters[0].Bundles[0].BundleControl.BundleItemsCount = 999
+		// the second cash letter fails after the bundles of the first one are rebuilt
+		f.CashLetters[1].CashLetterControl = nil
+		third := f.CashLetters[0]
+		third.ID = "third"
+		f.CashLetters = append(f.CashLetters, third)
 
-		resp := env.removeCashLetter(t, invalidFile.ID, "first")
+		resp := env.removeCashLetter(t, f.ID, "third")
 		require.Equal(t, http.StatusBadRequest, resp.Code, resp.Body)
 
-		_, stored := env.getFile(t, invalidFile.ID)
-		require.Len(t, stored.CashLetters, 2)
+		_, stored := env.getFile(t, f.ID)
+		require.Len(t, stored.CashLetters, 3)
 		require.Equal(t, "first", stored.CashLetters[0].ID)
 		require.Equal(t, "second", stored.CashLetters[1].ID)
+		require.Equal(t, "third", stored.CashLetters[2].ID)
+		require.Equal(t, 999, stored.CashLetters[0].Bundles[0].BundleControl.BundleItemsCount)
 	})
 
 	t.Run("totals leave out the removed cash letter", func(t *testing.T) {
+		f := createValidFile(t, env)
 		resp := env.removeCashLetter(t, f.ID, "first")
 		require.Equal(t, http.StatusOK, resp.Code, resp.Body)
 
@@ -574,7 +622,10 @@ func TestFiles_removeCashLetterFromFile_updatesFileControl(t *testing.T) {
 	})
 
 	t.Run("last cash letter", func(t *testing.T) {
-		resp := env.removeCashLetter(t, f.ID, "second")
+		f := createValidFile(t, env)
+		f.CashLetters = f.CashLetters[:1]
+
+		resp := env.removeCashLetter(t, f.ID, "first")
 		require.Equal(t, http.StatusOK, resp.Code, resp.Body)
 
 		_, file := env.getFile(t, f.ID)

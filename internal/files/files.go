@@ -13,6 +13,7 @@ import (
 	"io"
 	"net/http"
 	"os"
+	"slices"
 	"strconv"
 	"strings"
 
@@ -429,6 +430,7 @@ func validateFile(logger log.Logger, repo storage.ICLFileRepository) http.Handle
 // updateFileControl recalculates the FileControl totals after the CashLetters of a file change.
 func updateFileControl(file *imagecashletter.File) error {
 	if len(file.CashLetters) > 0 {
+		file.CashLetters = copyBundles(file.CashLetters)
 		return file.Create()
 	}
 	// Create returns an error for a file without CashLetters, so reset the totals here.
@@ -438,6 +440,22 @@ func updateFileControl(file *imagecashletter.File) error {
 	file.Control.FileTotalAmount = 0
 	file.Control.CreditTotalIndicator = 0
 	return nil
+}
+
+// copyBundles returns the CashLetters with a copy of their Bundles. Create rebuilds the BundleControl
+// of each Bundle, and the stored file, which shares its Bundles, must not change until it is saved.
+func copyBundles(cashLetters []imagecashletter.CashLetter) []imagecashletter.CashLetter {
+	out := slices.Clone(cashLetters)
+	for i := range out {
+		out[i].Bundles = slices.Clone(out[i].Bundles)
+		for j, b := range out[i].Bundles {
+			if b != nil {
+				bundle := *b
+				out[i].Bundles[j] = &bundle
+			}
+		}
+	}
+	return out
 }
 
 func addCashLetterToFile(logger log.Logger, repo storage.ICLFileRepository) http.HandlerFunc {

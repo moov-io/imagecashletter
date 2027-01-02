@@ -216,3 +216,39 @@ func TestCashLetterCreate_SettlementDate(t *testing.T) {
 	require.NoError(t, cl.Create())
 	require.WithinDuration(t, time.Now(), cl.GetControl().SettlementDate, time.Minute, "should have populated missing control")
 }
+
+// TestCashLetterCreate_InvalidBundleSequenceNumber verifies that the error for an invalid Bundle
+// has the sequence number that Create sets, so it tells which Bundle is invalid.
+func TestCashLetterCreate_InvalidBundleSequenceNumber(t *testing.T) {
+	noEntries := mockBundleChecks(t)
+	noEntries.Checks = nil
+	wrongCheckCount := mockBundleChecks(t)
+	wrongCheckCount.Checks[0].AddendumCount = 9
+	wrongReturnCount := mockBundleReturns(t)
+	wrongReturnCount.Returns[0].AddendumCount = 9
+
+	tests := []struct {
+		name      string
+		bundle    *Bundle
+		fieldName string
+	}{
+		{"no entries", noEntries, "entries"},
+		{"check addendum count", wrongCheckCount, "AddendumCount"},
+		{"return addendum count", wrongReturnCount, "AddendumCount"},
+	}
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			cl := NewCashLetter(mockCashLetterHeader())
+			cl.AddBundle(mockBundleChecks(t))
+			cl.AddBundle(tc.bundle)
+			for _, b := range cl.Bundles {
+				b.BundleHeader.BundleSequenceNumber = ""
+			}
+
+			var e *BundleError
+			require.ErrorAs(t, cl.Create(), &e)
+			require.Equal(t, tc.fieldName, e.FieldName)
+			require.Equal(t, "0002", e.BundleSequenceNumber)
+		})
+	}
+}
